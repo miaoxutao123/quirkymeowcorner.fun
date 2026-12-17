@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>技术附录 · 怪猫角落</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .vault-form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1.5rem 0; }
+  .vault-form input { flex: 1 1 16rem; padding: .6rem .8rem; font: inherit; border: 1px solid currentColor; border-radius: .5rem; background: transparent; color: inherit; }
+  .vault-form button { padding: .6rem 1.2rem; font: inherit; border: 0; border-radius: .5rem; cursor: pointer; }
+  .vault-form[hidden] { display: none; }
+  .vault-msg { min-height: 1.5em; opacity: .8; }
+  .vault-doc table { display: block; overflow-x: auto; border-collapse: collapse; }
+  .vault-doc th, .vault-doc td { border: 1px solid rgba(127,127,127,.35); padding: .35rem .6rem; vertical-align: top; }
+</style>
+</head>
+<body>
+<main class="wrap" id="main">
+  <section class="post">
+    <h1>技术附录 · 2026 年度回顾</h1>
+    <p>这一页需要密钥。内容在浏览器里本地解密，口令不会发到任何服务器。</p>
+    <form class="vault-form" id="f">
+      <input id="k" type="password" autocomplete="current-password" placeholder="输入密钥" aria-label="密钥" required>
+      <button type="submit">打开</button>
+    </form>
+    <p class="vault-msg" id="m" role="status"></p>
+    <article class="vault-doc" id="doc" hidden></article>
+    <p><a href="/">回到首页</a></p>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  function inline(s) {
+    s = esc(s).replace(/\\([\\`*_\[\]#~|-])/g, '$1');
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[^)\s]*)\)/g, '<a href="$2" rel="noopener">$1</a>');
+    return s;
+  }
+
+  function render(md) {
+    const lines = md.replace(/\r/g, '').split('\n');
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const l = lines[i];
+      if (/^```/.test(l)) {
+        const buf = []; i++;
+        while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+        i++; out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>'); continue;
+      }
+      const h = l.match(/^(#{1,4})\s+(.*)/);
+      if (h) { const n = h[1].length; out.push(`<h${n}>${inline(h[2])}</h${n}>`); i++; continue; }
+      if (/^\|/.test(l)) {
+        const rows = [];
+        while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+        const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+        let html = '<table><thead><tr>' + cells(rows[0]).map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>';
+        rows.slice(2).forEach(r => { html += '<tr>' + cells(r).map(c => `<td>${inline(c)}</td>`).join('') + '</tr>'; });
+        out.push(html + '</tbody></table>'); continue;
+      }
+      if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
+        const ordered = /^\s*\d+\./.test(l);
+        const items = [];
+        while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+(\[[ x]\]\s+)?/, '')); i++;
+        }
+        const tag = ordered ? 'ol' : 'ul';
+        out.push(`<${tag}>` + items.map(t => `<li>${inline(t)}</li>`).join('') + `</${tag}>`); continue;
+      }
+      if (/^>\s?/.test(l)) {
+        const buf = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ''));
+        out.push('<blockquote><p>' + inline(buf.join(' ')) + '</p></blockquote>'); continue;
+      }
+      if (/^(-{3,}|\*{3,})\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
+      if (!l.trim()) { i++; continue; }
+      const buf = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|\||```|>|\s*([-*]|\d+\.)\s+)/.test(lines[i])) buf.push(lines[i++]);
+      out.push('<p>' + inline(buf.join(' ')) + '</p>');
+    }
+    return out.join('\n');
+  }
+
+  async function open(pass) {
+    const p = await (await fetch('appendix.enc.json', { cache: 'no-store' })).json();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: b64(p.salt), iterations: p.iter },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(p.iv) }, key, b64(p.ct));
+    return new TextDecoder().decode(plain);
+  }
+
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('m');
+    if (!window.crypto || !crypto.subtle) { msg.textContent = '这个浏览器不支持本地解密，请换一个现代浏览器，并用 HTTPS 打开。'; return; }
+    msg.textContent = '解密中…';
+    try {
+      const md = await open($('k').value);
+      $('doc').innerHTML = render(md);
+      $('doc').hidden = false;
+      $('f').hidden = true;
+      msg.textContent = '';
+    } catch (err) {
+      msg.textContent = '密钥不对，或者文件没取到。';
+    }
+  });
+})();
+</script>
+</body>
+</html>
