@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 470" font-family="-apple-system,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" role="img" aria-label="视频插件理解视频的三条路，以及声学编码器要补上的那一段">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8579"/></marker></defs>
+<rect width="1160" height="470" rx="18" fill="#fbfaf6"/>
+<text x="34" y="40" font-size="20" font-weight="700" fill="#2a2722">机器人"看"一个视频，有三条路</text>
+<text x="34" y="64" font-size="13" fill="#8a8579">首选失败时自动往下回退：Gemini → MiMo → 本地。只有本地这条不依赖外部服务</text>
+<rect x="34" y="170" width="170" height="64" rx="12" fill="#fff" stroke="#d9d4c7" stroke-width="1.4"/>
+<text x="50" y="198" font-size="15.5" font-weight="600" fill="#2a2722">一个视频链接</text>
+<text x="50" y="220" font-size="12.5" fill="#8a8579">抖音 / B 站 / 直链</text>
+<rect x="290" y="90" width="270" height="64" rx="12" fill="#f1efe9" stroke="#cfc9bb" stroke-width="1.4"/>
+<text x="306" y="118" font-size="15.5" font-weight="600" fill="#2a2722">Gemini</text>
+<text x="306" y="140" font-size="12.5" fill="#8a8579">整段视频连同声音一起看</text>
+<rect x="290" y="190" width="270" height="64" rx="12" fill="#f1efe9" stroke="#cfc9bb" stroke-width="1.4"/>
+<text x="306" y="218" font-size="15.5" font-weight="600" fill="#2a2722">MiMo</text>
+<text x="306" y="240" font-size="12.5" fill="#8a8579">小米多模态模型</text>
+<rect x="290" y="290" width="270" height="64" rx="12" fill="#fff" stroke="#d9d4c7" stroke-width="1.4"/>
+<text x="306" y="318" font-size="15.5" font-weight="600" fill="#2a2722">本地</text>
+<text x="306" y="340" font-size="12.5" fill="#8a8579">语音转写 + 按转写挑帧</text>
+<line x1="204" y1="202" x2="288" y2="122" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="204" y1="202" x2="288" y2="222" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="204" y1="202" x2="288" y2="322" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="640" y="90" width="250" height="64" rx="12" fill="#fff" stroke="#d9d4c7" stroke-width="1.4"/>
+<text x="656" y="118" font-size="15.5" font-weight="600" fill="#2a2722">画面和声音一起理解</text>
+<text x="656" y="140" font-size="12.5" fill="#8a8579">但要靠外部服务</text>
+<rect x="640" y="190" width="250" height="64" rx="12" fill="#fff" stroke="#d9d4c7" stroke-width="1.4"/>
+<text x="656" y="218" font-size="15.5" font-weight="600" fill="#2a2722">外部服务</text>
+<text x="656" y="240" font-size="12.5" fill="#8a8579">能力取决于服务商</text>
+<rect x="640" y="290" width="250" height="64" rx="12" fill="#fff7e8" stroke="#e9c98a" stroke-width="1.4"/>
+<text x="656" y="318" font-size="15.5" font-weight="600" fill="#8a5a12">只剩文字</text>
+<text x="656" y="340" font-size="12.5" fill="#8a8579">"怎么说的"在转写时丢了</text>
+<line x1="560" y1="122" x2="638" y2="122" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="560" y1="222" x2="638" y2="222" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="560" y1="322" x2="638" y2="322" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="640" y="388" width="250" height="64" rx="12" fill="#ffffff" stroke="#3b6fd8" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="656" y="416" font-size="15.5" font-weight="600" fill="#1f4fae">Qwen-AudioBridge</text>
+<text x="656" y="438" font-size="12.5" fill="#8a8579">给本地这条路补一条声学通道</text>
+<line x1="765" y1="388" x2="765" y2="356" stroke="#8a8579" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<rect x="960" y="190" width="170" height="64" rx="12" fill="#fff" stroke="#d9d4c7" stroke-width="1.4"/>
+<text x="976" y="218" font-size="15.5" font-weight="600" fill="#2a2722">对话模型</text>
+<text x="976" y="240" font-size="12.5" fill="#8a8579">用户自己的模型作答</text>
+<line x1="890" y1="122" x2="958" y2="222" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="890" y1="222" x2="958" y2="222" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
+<line x1="890" y1="322" x2="958" y2="222" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
+</svg>

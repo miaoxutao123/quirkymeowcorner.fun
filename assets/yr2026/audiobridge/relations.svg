@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 370" font-family="-apple-system,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" role="img" aria-label="Qwen-AudioBridge 和其他项目的关系">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8a8579"/></marker></defs>
+<rect width="1160" height="370" rx="18" fill="#fbfaf6"/>
+<text x="34" y="40" font-size="20" font-weight="700" fill="#2a2722">声学编码器夹在三个项目中间</text>
+<text x="34" y="64" font-size="13" fill="#8a8579">实线：已经定下的事　虚线：计划中</text>
+<rect x="450" y="180" width="260" height="66" rx="12" fill="#ffffff" stroke="#3b6fd8" stroke-width="1.5"/><text x="466" y="209" font-size="16" font-weight="600" fill="#1f4fae">Qwen-AudioBridge</text><text x="466" y="231" font-size="12.5" fill="#8a8579">保留转写，再接一条声学通道</text>
+<rect x="40" y="100" width="250" height="66" rx="12" fill="#fff" stroke="#d9d4c7" stroke-width="1.5"/><text x="56" y="129" font-size="16" font-weight="600" fill="#2a2722">配音工作台</text><text x="56" y="151" font-size="12.5" fill="#8a8579">IndexTTS-2.5 负责"表演"</text>
+<rect x="40" y="270" width="250" height="66" rx="12" fill="#f1efe9" stroke="#cfc9bb" stroke-width="1.5"/><text x="56" y="299" font-size="16" font-weight="600" fill="#6b665c">Gemini</text><text x="56" y="321" font-size="12.5" fill="#8a8579">视频插件目前靠它听懂视频</text>
+<rect x="870" y="100" width="250" height="66" rx="12" fill="#fff" stroke="#d9d4c7" stroke-width="1.5"/><text x="886" y="129" font-size="16" font-weight="600" fill="#2a2722">视频解析插件</text><text x="886" y="151" font-size="12.5" fill="#8a8579">本地路径只剩转写文字</text>
+<rect x="870" y="270" width="250" height="66" rx="12" fill="#fff7e8" stroke="#e9c98a" stroke-width="1.5" stroke-dasharray="5 4"/><text x="886" y="299" font-size="16" font-weight="600" fill="#8a5a12">B 站知识应用</text><text x="886" y="321" font-size="12.5" fill="#8a8579">企划中</text>
+<line x1="290" y1="125" x2="448" y2="200" stroke="#8a8579" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<rect x="310.0" y="142.5" width="118" height="21" rx="10" fill="#fbfaf6"/><text x="369.0" y="157.5" font-size="12.5" fill="#6b665c" text-anchor="middle">用来合成中文情绪数据</text>
+<line x1="448" y1="228" x2="290" y2="148" stroke="#8a8579" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<rect x="316.5" y="198.0" width="105" height="21" rx="10" fill="#fbfaf6"/><text x="369.0" y="213.0" font-size="12.5" fill="#6b665c" text-anchor="middle">回头做情绪质检</text>
+<line x1="448" y1="235" x2="290" y2="295" stroke="#8a8579" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<rect x="316.5" y="245.0" width="105" height="21" rx="10" fill="#fbfaf6"/><text x="369.0" y="260.0" font-size="12.5" fill="#6b665c" text-anchor="middle">想替掉这层依赖</text>
+<line x1="710" y1="200" x2="868" y2="133" stroke="#8a8579" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<rect x="730.0" y="146.5" width="118" height="21" rx="10" fill="#fbfaf6"/><text x="789.0" y="161.5" font-size="12.5" fill="#6b665c" text-anchor="middle">补上"怎么说的"</text>
+<line x1="868" y1="300" x2="710" y2="235" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="736.5" y="247.5" width="105" height="21" rx="10" fill="#fbfaf6"/><text x="789.0" y="262.5" font-size="12.5" fill="#6b665c" text-anchor="middle">等它稳定再评测</text>
+</svg>
