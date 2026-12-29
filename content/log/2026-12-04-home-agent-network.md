@@ -3,7 +3,7 @@ title: 一张家里的 agent 网
 date: 2026-12-04
 tags: [年度回顾, homelab, Tailscale, agent, 树莓派]
 summary: 年初是一台主力机加一台 GPU 服务器。年底是 Tailscale 上 14 台设备：树莓派做 24 小时中枢，云服务器做公网出口，几台机器上的 agent 能互相派活。这张网前后做了五六轮，12 月 4 日接上了公网中继。
-draft: true
+draft: false
 ---
 
 ## 设备是怎么一台台加进来的
@@ -67,6 +67,12 @@ v0.3.5 做完了 Agent Studio：自动分工、交接、独立审查，关键决
 - 通过 MCP 和 skill 接别的 agent
 
 8 月的 Simulation Harness 也是做成 Pi 的扩展的，所以这两个项目用的是同一个 agent 底座。
+
+![Pi Studio 本地模型与 Agent 工作台实机界面](/yr2026/evidence/pi-studio-desktop.jpg)
+*同底座衍生出的本地工作台 Pi Studio：把本地模型连接、对话与 Agent 能力收进同一个界面。*
+
+![Pi Studio 能力面板实机截图](/yr2026/evidence/pi-studio-capabilities.jpg)
+*Pi Studio 内的能力与工具连接管理视图。*
 
 12 月 4 日，中枢接上云服务器上的中继，不在同一个网里的设备也能接进来。其中一台共用机器上的节点，从那天起一直跑到了 12 月 15 日。
 

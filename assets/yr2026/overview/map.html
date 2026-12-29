@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>2026 项目生态交互图谱</title>
+<style>
+:root{
+  --bg:#fff1e4; --surf:#fffaf4; --surf2:#ffe4cf; --line:#f2d2b8;
+  --ink:#2a1a12; --ink2:#77584a; --ink3:#9c7b6a;
+  --coral:#ff5f6d; --orange:#ff8a00; --gold:#ffc23a; --hot:#1a73e8;
+  --edge:#c7a48c; --edge-hi:#ff6b35;
+  --plan-bg:#fff3d6; --plan-bd:#f0b24a; --plan-ink:#92580e;
+  --ext-bg:#f4e6da; --ext-bd:#d8bfa9;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#1c1410; --surf:#271c16; --surf2:#34251d; --line:#4a3428;
+  --ink:#fff1e6; --ink2:#d8bba8; --ink3:#a68a7a; --hot:#5c9dff;
+  --edge:#6e5242; --edge-hi:#ff9f43;
+  --plan-bg:#332515; --plan-bd:#b8802c; --plan-ink:#ffd27d;
+  --ext-bg:#2a201a; --ext-bd:#554035;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--ink);font:400 13px/1.5 var(--sans);overflow:hidden}
+body{display:flex;flex-direction:column}
+.shell{display:flex;flex-direction:column;flex:1;min-height:0;padding:12px 14px;gap:8px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.bar h1{margin:0;font-size:14.5px;font-weight:700}
+.filters{display:flex;gap:5px;flex-wrap:wrap}
+.fbtn{
+  border:1px solid var(--line);background:var(--surf);color:var(--ink2);
+  font:600 11.5px/1 var(--sans);padding:6px 11px;border-radius:999px;cursor:pointer;
+  transition:all .18s;
+}
+.fbtn.on{background:linear-gradient(135deg,var(--coral),var(--orange));color:#fff;border-color:transparent}
+.canvas{flex:1;min-height:0;background:var(--surf);border:1px solid var(--line);border-radius:18px;position:relative;overflow:hidden}
+svg{width:100%;height:100%;display:block}
+.edge{stroke:var(--edge);stroke-width:1.8;fill:none;transition:stroke .2s,opacity .2s,stroke-width .2s}
+.edge.dash{stroke-dasharray:6 5}
+.edge.dim{opacity:.18}
+.edge.hi{stroke:var(--edge-hi);stroke-width:2.8;opacity:1}
+.elabel{transition:opacity .2s}
+.elabel.dim{opacity:.15}
+.node{cursor:pointer;transition:opacity .2s}
+.node.dim{opacity:.25}
+.node rect{transition:stroke .2s,stroke-width .2s,filter .2s}
+.node:hover rect,.node.sel rect{stroke:var(--orange);stroke-width:2.5;filter:drop-shadow(0 6px 14px rgba(255,138,0,.25))}
+.foot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:8px 13px;min-height:42px;
+}
+.foot-info{font-size:12.5px;color:var(--ink2);flex:1;min-width:200px}
+.foot-info b{color:var(--ink);margin-right:6px}
+.go-btn{
+  border:0;border-radius:999px;padding:6px 14px;font:600 12px/1 var(--sans);cursor:pointer;
+  background:var(--hot);color:#fff;white-space:nowrap;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),opacity .2s;
+}
+.go-btn:hover{transform:translateY(-1px)}
+.go-btn[hidden]{display:none}
+.legend{font-size:11px;color:var(--ink3);white-space:nowrap}
+</style>
+</head>
+<body class="qm-bar-flush" data-back="bar">
+<div class="shell">
+  <div class="bar">
+    <h1>一年里的项目，是怎么互相喂养连成一张网的</h1>
+    <div class="filters" id="filters">
+      <button class="fbtn on" data-g="all" type="button">全部</button>
+      <button class="fbtn" data-g="voice" type="button">听懂声音与配音</button>
+      <button class="fbtn" data-g="story" type="button">长篇与视频 3D</button>
+      <button class="fbtn" data-g="agent" type="button">Agent 与硬件</button>
+    </div>
+  </div>
+  <div class="canvas">
+    <svg id="svg" viewBox="0 0 1240 740" role="img" aria-label="2026 项目生态关联图"></svg>
+  </div>
+  <div class="foot">
+    <div class="foot-info" id="info"><b>提示</b>悬停或点击任意节点，高亮它的上下游连线；点击右侧按钮直接跳转到对应年度文章。</div>
+    <span class="legend">实线：已发生 · 虚线：进行中/计划 · 虚框：筹备中</span>
+    <button class="go-btn" id="goBtn" type="button" hidden>阅读对应文章 →</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  function syncTheme(){
+    var t = null;
+    try { if(window.parent && window.parent !== window) t = window.parent.document.documentElement.getAttribute('data-theme'); } catch(e){}
+    if(!t) try { t = localStorage.getItem('theme'); } catch(e){}
+    if(!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if(document.documentElement.getAttribute('data-theme') !== t){
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  }
+  syncTheme();
+  try {
+    if(window.parent && window.parent !== window){
+      new MutationObserver(syncTheme).observe(window.parent.document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+    }
+  } catch(e){}
+  addEventListener('storage', syncTheme);
+
+  const NODES = [
+    {id:'vplug', x:55, y:100, w:215, h:66, title:'视频解析插件', sub:'AstrBot，全年 120 次提交', g:'voice', kind:'norm',
+      desc:'从聊天机器人看懂视频长成短视频运营助手，当前“听懂语气”主要依赖 Gemini，未来将切到本地编码器。', path:'/works/2026-10-19-video-analysis-plugin/'},
+    {id:'gemini', x:360, y:44, w:175, h:66, title:'Gemini', sub:'外部多模态模型', g:'voice', kind:'ext',
+      desc:'当前解析视频情绪与音画内容的外部基线，也是 Qwen-AudioBridge 想要替掉的依赖。', path:'/log/2026-12-15-qwen-audiobridge/'},
+    {id:'qab', x:360, y:186, w:215, h:66, title:'Qwen-AudioBridge', sub:'12 月，声学编码器研究', g:'voice', kind:'norm',
+      desc:'尝试让本地大模型真正“听见语气”，既替掉视频插件的外部依赖，也为配音工作台做情绪质检。', path:'/log/2026-12-15-qwen-audiobridge/'},
+    {id:'bili', x:55, y:266, w:215, h:66, title:'B 站知识应用', sub:'企划中', g:'voice', kind:'plan',
+      desc:'从视频解析插件拆出的应用想法，决定等本地声学编码器稳定后再跑下一轮评测。', path:'/works/2026-10-19-video-analysis-plugin/'},
+    {id:'tts', x:700, y:186, w:220, h:66, title:'配音工作台 / tts-stack', sub:'IndexTTS + Qwen3-TTS', g:'voice', kind:'norm',
+      desc:'第一卷 12,957 段配音稿与双引擎工作台；用 IndexTTS 合成同文不同情绪数据反哺编码器训练。', path:'/log/2026-11-26-a-year-of-voice/'},
+    {id:'novel', x:700, y:44, w:220, h:66, title:'小说流水线', sub:'ainovelworkflow，有声书与动态漫', g:'story', kind:'norm',
+      desc:'282 次提交，从设定、正典审批一路做到多角色有声书和视频提示词。', path:'/log/2026-10-13-ai-long-fiction/'},
+    {id:'atlas', x:990, y:44, w:200, h:66, title:'世界图志', sub:'世界观、地图、插图、3D', g:'story', kind:'norm',
+      desc:'单独抽出的世界观事实库与地图工作台，通过 MCP 给小说流水线查正典。', path:'/log/2026-10-13-ai-long-fiction/'},
+    {id:'h3', x:990, y:206, w:200, h:66, title:'视频生成（H3）', sub:'短剧、短片、重渲染', g:'story', kind:'norm',
+      desc:'全流程跑通但拍戏节奏失灵；反倒是 3D 录屏 + H3 重渲染给出了最好结果。', path:'/thoughts/2026-11-24-harness-without-film-language/'},
+    {id:'jn', x:990, y:356, w:200, h:66, title:'江南水乡网页 3D', sub:'程序化生成的古镇', g:'story', kind:'norm',
+      desc:'纯 Three.js 程序化古镇，录屏后交给 H3 做风格重渲染，构图由 3D 锁定。', path:'/log/2026-09-29-first-month-of-ai-modeling/'},
+    {id:'arch', x:700, y:356, w:220, h:66, title:'古建建模', sub:'应县木塔、古建街景、汐衡府', g:'story', kind:'norm',
+      desc:'先在电脑里把古建搭出来定角度与机位，两天做出一座古城汐衡府。', path:'/works/2026-12-02-xihengfu/'},
+    {id:'shanxi', x:700, y:506, w:220, h:66, title:'山西古建账号', sub:'B 站 / 抖音筹备', g:'story', kind:'plan',
+      desc:'把应县木塔、古建微缩街景与汐衡府的 3D 场景汇流到同一个山西古建内容账号。', path:'/works/2026-12-02-xihengfu/'},
+    {id:'mm', x:55, y:464, w:215, h:66, title:'mm-codingagent', sub:'自研编码 agent，514 次提交', g:'agent', kind:'norm',
+      desc:'上半年 5 月 444 次提交造出的自研编码 agent，攒下了全年多 agent 编排的底层经验。', path:'/works/2026-07-26-mm-codingagent/'},
+    {id:'mesh', x:360, y:464, w:260, h:66, title:'家里的 agent 网', sub:'NightFoundry / AstrBot / Pi Mesh', g:'agent', kind:'norm',
+      desc:'把多台设备上的 agent 接成一张协同网络，让工作从“自己写”变成“派发与验收”。', path:'/log/2026-12-04-home-agent-network/'},
+    {id:'sim', x:55, y:622, w:215, h:66, title:'Simulation Harness', sub:'Pi 扩展，接 ngspice', g:'agent', kind:'norm',
+      desc:'8 月给 Pi 写的仿真扩展，年底直接拿来给自研电路板做自动仿真验证。', path:'/works/2026-12-15-from-404-sign-to-three-boards/'},
+    {id:'pcb', x:360, y:622, w:260, h:66, title:'电路板设计', sub:'6 种板子，十几个版本', g:'agent', kind:'norm',
+      desc:'年底两周半完成 6 种电路板设计与仿真，从一块 404 木牌走到真实硬件门口。', path:'/works/2026-12-15-from-404-sign-to-three-boards/'}
+  ];
+
+  const EDGES = [
+    {s:'vplug', t:'gemini', x1:270, y1:116, x2:358, y2:92, lx:314, ly:102, label:'听懂视频靠它', dash:false},
+    {s:'qab', t:'gemini', x1:460, y1:186, x2:452, y2:112, lx:456, ly:149, label:'要替掉它', dash:true},
+    {s:'bili', t:'qab', x1:270, y1:274, x2:358, y2:242, lx:314, ly:258, label:'等它稳定', dash:false},
+    {s:'vplug', t:'bili', x1:162, y1:166, x2:162, y2:264, lx:162, ly:215, label:'拆出来', dash:false},
+    {s:'tts', t:'qab', x1:700, y1:206, x2:577, y2:206, lx:638, ly:194, label:'合成中文情绪数据', dash:false},
+    {s:'qab', t:'tts', x1:577, y1:232, x2:700, y2:232, lx:638, ly:248, label:'反过来做情绪质检', dash:true},
+    {s:'novel', t:'tts', x1:810, y1:110, x2:810, y2:184, lx:810, ly:148, label:'念稿', dash:false},
+    {s:'atlas', t:'novel', x1:990, y1:77, x2:922, y2:77, lx:956, ly:65, label:'项目地图', dash:false},
+    {s:'novel', t:'h3', x1:875, y1:110, x2:1032, y2:204, lx:956, ly:156, label:'写视频提示词', dash:false},
+    {s:'jn', t:'h3', x1:1090, y1:356, x2:1090, y2:274, lx:1090, ly:315, label:'录屏后重渲染', dash:false},
+    {s:'arch', t:'shanxi', x1:810, y1:422, x2:810, y2:504, lx:810, ly:463, label:'做素材', dash:false},
+    {s:'mm', t:'mesh', x1:270, y1:497, x2:358, y2:497, lx:314, ly:485, label:'经验沿用', dash:false},
+    {s:'sim', t:'pcb', x1:270, y1:655, x2:358, y2:655, lx:314, ly:643, label:'做仿真', dash:false},
+    {s:'sim', t:'mesh', x1:226, y1:622, x2:425, y2:532, lx:326, ly:577, label:'同用 Pi agent', dash:true}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('svg');
+  const el = (tag, attrs, text) => {
+    const n = document.createElementNS(NS, tag);
+    for(const k in attrs) n.setAttribute(k, attrs[k]);
+    if(text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  const defs = el('defs', {});
+  const mk = el('marker', {id:'arr', viewBox:'0 0 10 10', refX:'9', refY:'5', markerWidth:'7', markerHeight:'7', orient:'auto-start-reverse'});
+  mk.appendChild(el('path', {d:'M0 0L10 5L0 10z', fill:'var(--edge)'}));
+  const mkHi = el('marker', {id:'arrHi', viewBox:'0 0 10 10', refX:'9', refY:'5', markerWidth:'7', markerHeight:'7', orient:'auto-start-reverse'});
+  mkHi.appendChild(el('path', {d:'M0 0L10 5L0 10z', fill:'var(--edge-hi)'}));
+  defs.appendChild(mk); defs.appendChild(mkHi);
+  svg.appendChild(defs);
+
+  const edgeEls = [], labelEls = [], nodeEls = {};
+  EDGES.forEach((e, i) => {
+    const line = el('line', {
+      x1:e.x1, y1:e.y1, x2:e.x2, y2:e.y2,
+      class:'edge' + (e.dash ? ' dash' : ''),
+      'marker-end':'url(#arr)'
+    });
+    line._data = e;
+    svg.appendChild(line);
+    edgeEls.push(line);
+
+    const g = el('g', {class:'elabel'});
+    const tw = Math.max(46, e.label.length * 13 + 14);
+    g.appendChild(el('rect', {x:e.lx - tw/2, y:e.ly - 11, width:tw, height:20, rx:10, fill:'var(--surf)'}));
+    g.appendChild(el('text', {x:e.lx, y:e.ly + 3.5, 'font-size':'12', fill:'var(--ink2)', 'text-anchor':'middle'}, e.label));
+    g._data = e;
+    svg.appendChild(g);
+    labelEls.push(g);
+  });
+
+  NODES.forEach(n => {
+    const g = el('g', {class:'node', tabindex:'0', role:'button', 'aria-label':n.title});
+    const fill = n.kind === 'plan' ? 'var(--plan-bg)' : n.kind === 'ext' ? 'var(--ext-bg)' : 'var(--surf)';
+    const stroke = n.kind === 'plan' ? 'var(--plan-bd)' : n.kind === 'ext' ? 'var(--ext-bd)' : 'var(--line)';
+    const titleFill = n.kind === 'plan' ? 'var(--plan-ink)' : 'var(--ink)';
+    const r = el('rect', {x:n.x, y:n.y, width:n.w, height:n.h, rx:14, fill, stroke, 'stroke-width':'1.6'});
+    if(n.kind === 'plan') r.setAttribute('stroke-dasharray', '5 4');
+    g.appendChild(r);
+    g.appendChild(el('text', {x:n.x + 15, y:n.y + 28, 'font-size':'15.5', 'font-weight':'700', fill:titleFill}, n.title));
+    g.appendChild(el('text', {x:n.x + 15, y:n.y + 49, 'font-size':'12', fill:'var(--ink3)'}, n.sub));
+    g._data = n;
+    svg.appendChild(g);
+    nodeEls[n.id] = g;
+  });
+
+  let activeGroup = 'all', selectedId = null;
+  const infoEl = document.getElementById('info');
+  const goBtn = document.getElementById('goBtn');
+
+  function updateHighlight(focusId){
+    const neighbors = new Set();
+    if(focusId){
+      neighbors.add(focusId);
+      EDGES.forEach(e => {
+        if(e.s === focusId || e.t === focusId){ neighbors.add(e.s); neighbors.add(e.t); }
+      });
+    }
+    NODES.forEach(n => {
+      const g = nodeEls[n.id];
+      const inGroup = activeGroup === 'all' || n.g === activeGroup;
+      const dim = focusId ? !neighbors.has(n.id) : !inGroup;
+      g.classList.toggle('dim', dim);
+      g.classList.toggle('sel', n.id === selectedId);
+    });
+    edgeEls.forEach((line, idx) => {
+      const e = line._data;
+      const hi = focusId && (e.s === focusId || e.t === focusId);
+      const ns = NODES.find(x => x.id === e.s), nt = NODES.find(x => x.id === e.t);
+      const inGroup = activeGroup === 'all' || ns.g === activeGroup || nt.g === activeGroup;
+      const dim = focusId ? !hi : !inGroup;
+      line.classList.toggle('hi', !!hi);
+      line.classList.toggle('dim', dim);
+      line.setAttribute('marker-end', hi ? 'url(#arrHi)' : 'url(#arr)');
+      labelEls[idx].classList.toggle('dim', dim);
+    });
+  }
+
+  function showNode(n){
+    infoEl.innerHTML = `<b>${n.title}</b>${n.desc}`;
+    if(n.path){
+      goBtn.hidden = false;
+      goBtn.dataset.target = n.path;
+    } else {
+      goBtn.hidden = true;
+    }
+  }
+
+  Object.values(nodeEls).forEach(g => {
+    g.addEventListener('mouseenter', () => {
+      updateHighlight(g._data.id);
+      if(!selectedId) showNode(g._data);
+    });
+    g.addEventListener('mouseleave', () => updateHighlight(selectedId));
+    g.addEventListener('click', () => {
+      selectedId = selectedId === g._data.id ? null : g._data.id;
+      updateHighlight(selectedId);
+      if(selectedId) showNode(g._data);
+    });
+  });
+
+  goBtn.addEventListener('click', () => {
+    const p = goBtn.dataset.target;
+    if(!p) return;
+    try { window.top.location.href = p; } catch(e) { location.href = p; }
+  });
+
+  document.getElementById('filters').addEventListener('click', e => {
+    const b = e.target.closest('.fbtn');
+    if(!b) return;
+    activeGroup = b.dataset.g;
+    selectedId = null;
+    document.querySelectorAll('.fbtn').forEach(x => x.classList.toggle('on', x === b));
+    updateHighlight(null);
+  });
+})();
+</script>
+<script src="/yr2026/embed-back.js"></script>
+</body>
+</html>

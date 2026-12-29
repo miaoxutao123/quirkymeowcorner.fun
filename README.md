@@ -129,7 +129,7 @@ draft: false
 2. 构建设置：
    - Build command：`python build.py`
    - Deploy command：`npx wrangler deploy`
-3. 部署后到 Settings → Domains & Routes 绑定 `quirkymeowcorner.fun`
+3. 部署后到 Settings → Domains & Routes 绑定 `blog.quirkymeowcorner.fun`
 
 之后每次 `./publish.sh` 推上去，Cloudflare 自动构建上线。
 

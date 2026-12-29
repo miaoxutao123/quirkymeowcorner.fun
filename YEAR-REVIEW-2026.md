@@ -4,7 +4,7 @@
 
 ## 文章
 
-全部 `draft: true`，所以现在不会出现在列表、RSS 和站点地图里。确认要发时，把这些文件的 `draft: true` 改成 `draft: false`。**要一起改**：文章之间互相链接，只发其中几篇的话，`publish.sh` 的死链检查会拦住。
+17 篇 2026 年度回顾文章已全部改为 `draft: false` 随站点发布至 `https://blog.quirkymeowcorner.fun/`（文章之间互相链接，统一发布以通过 `publish.sh` 死链校验）。
 
 按时间顺序：
 
@@ -25,7 +25,10 @@
 | 2026-12-13 | works | `content/works/2026-12-13-public-welfare-mv.md` |
 | 2026-12-15 | works | `content/works/2026-12-15-from-404-sign-to-three-boards.md` |
 | 2026-12-15 | log | `content/log/2026-12-15-qwen-audiobridge.md` |
+| 2026-12-22 | works | `content/works/2026-12-22-playable-worlds.md`（可玩小作品合集：《缺一块》/ Clawd 的小岛 / 鹈鹕骑车） |
 | 2026-12-31 | thoughts | `content/thoughts/2026-12-31-year-in-review.md`（年终总结，链接到上面每一篇） |
+
+> 本地预览全部草稿：`INCLUDE_DRAFTS=1 python build.py`（不修改 Markdown 中的 `draft: true` 即可完整构建并自检）。
 
 已有的两篇（`2026-09-10-one-day-five-versions`、`2026-11-26-output-ledger`）被引用到，没有改动。
 

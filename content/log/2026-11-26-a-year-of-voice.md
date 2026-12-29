@@ -3,7 +3,7 @@ title: 配音这条线走了一年
 date: 2026-11-26
 tags: [年度回顾, TTS, 配音, 有声书]
 summary: 从 3 月一个月试四套 TTS，到 11 月给一部长篇小说的第一卷做完 12,957 段配音稿、搭起双引擎配音工作台。它还和 12 月的声学编码器研究互相供养：这边合成情绪数据给那边训练，那边将来回头给这边做情绪质检。
-draft: true
+draft: false
 ---
 
 语音是我今年唯一一条从年头做到年尾的线。光是放配音相关模型和产物的一个目录，就有 102 GB。
@@ -64,6 +64,10 @@ draft: true
 | 台账 | 每段的版本、得分、是否通过，全部记在台账里，升级到了 v2 |
 
 11 月 26 日，第 1 章试听版导出，合成推进到第 4 章。
+
+下面把今年在本地跑通的 Qwen3-TTS 音色设计（同一句台词、六段文字描述直接造出的六种人设）、多引擎横向基线（Qwen3 / Kokoro / Matcha / Melo / GPT-SoVITS / ZipVoice），以及原声 vs JARVIS 声学管线的实录样本收进了一个试听台：
+
+<iframe class="slide-embed" src="/yr2026/demos/voice-lab/" title="Qwen3-TTS 音色设计与多引擎试听实验室" loading="lazy" style="aspect-ratio: 16 / 10"></iframe>
 
 ## 和声学编码器的关系
 

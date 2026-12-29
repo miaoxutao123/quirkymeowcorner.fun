@@ -3,7 +3,7 @@ title: 下半年我不怎么亲手写代码了
 date: 2026-09-30
 tags: [年度回顾, agent, 工作方式]
 summary: 提交的峰值在 5 月，和 AI 对话的峰值在 10 月。9 月是分界线：那个月一半以上的会话交给了两个新 agent，我从写代码的人变成了派活和验收的人。难点也从"怎么做"挪到了"做成什么样算对"。
-draft: true
+draft: false
 ---
 
 年底把一年的记录摊开，两条曲线放在一起，看得很清楚。
@@ -43,6 +43,12 @@ draft: true
 - 导演 agent 的评审层重做，296 个测试全过（9-04）
 
 这些事我一件都没有从头写到尾。我做的是开题、定边界、看结果、退回去重做。
+
+![并行派发产出的山西古建微缩 3D 场景《应县木塔》](/yr2026/evidence/shanxi-muta.jpg)
+*靠“定边界 + 看结果 + 退回返修”并行推出来的山西古建微缩 3D 场景《应县木塔》（完整 4 座古建 360° 交互展馆收在[《用 AI 建模的第一个月》](/log/2026-09-29-first-month-of-ai-modeling/)里）。*
+
+![并行派发产出的硬表面 3D 渲染《自然选择号》](/yr2026/evidence/natural-selection-hero.jpg)
+*同一套“只定视觉与结构标准，不手搓每个顶点”工作方式产出的硬表面 3D 渲染。*
 
 到年底，记录里出现过的 AI 编程工具有九种，Codex、ZCode、DSH、Kimi Code、WorkBuddy、Antigravity、Qoder、Claude Code 都在其中。
 

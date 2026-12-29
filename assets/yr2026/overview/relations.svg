@@ -14,7 +14,6 @@
 <line x1="866" y1="124" x2="1034" y2="220" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
 <line x1="1090" y1="370" x2="1090" y2="284" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
 <line x1="810" y1="434" x2="810" y2="520" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
-<line x1="990" y1="552" x2="920" y2="552" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
 <line x1="270" y1="512" x2="360" y2="512" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
 <line x1="270" y1="672" x2="360" y2="672" stroke="#8a8579" stroke-width="1.6" marker-end="url(#a)"/>
 <line x1="230" y1="640" x2="425" y2="544" stroke="#8a8579" stroke-width="1.6" stroke-dasharray="6 5" marker-end="url(#a)"/>
@@ -29,7 +28,6 @@
 <rect x="905" y="161" width="90" height="20" rx="10" fill="#fbfaf6"/><text x="950" y="176" font-size="12.5" fill="#6b665c" text-anchor="middle">写视频提示词</text>
 <rect x="1045" y="316" width="90" height="20" rx="10" fill="#fbfaf6"/><text x="1090" y="331" font-size="12.5" fill="#6b665c" text-anchor="middle">录屏后重渲染</text>
 <rect x="784" y="466" width="51" height="20" rx="10" fill="#fbfaf6"/><text x="810" y="481" font-size="12.5" fill="#6b665c" text-anchor="middle">做素材</text>
-<rect x="930" y="541" width="51" height="20" rx="10" fill="#fbfaf6"/><text x="955" y="556" font-size="12.5" fill="#6b665c" text-anchor="middle">管素材</text>
 <rect x="283" y="501" width="64" height="20" rx="10" fill="#fbfaf6"/><text x="315" y="516" font-size="12.5" fill="#6b665c" text-anchor="middle">经验沿用</text>
 <rect x="290" y="661" width="51" height="20" rx="10" fill="#fbfaf6"/><text x="315" y="676" font-size="12.5" fill="#6b665c" text-anchor="middle">做仿真</text>
 <rect x="250" y="581" width="155" height="20" rx="10" fill="#fbfaf6"/><text x="328" y="596" font-size="12.5" fill="#6b665c" text-anchor="middle">同用 Pi agent</text>
@@ -55,8 +53,6 @@
 <text x="716" y="398" font-size="16" font-weight="600" fill="#2a2722">古建建模</text><text x="716" y="419" font-size="12.5" fill="#8a8579">应县木塔、古建街景、汐衡府</text>
 <rect x="700" y="520" width="220" height="64" rx="12" fill="#fff7e8" stroke="#e9c98a" stroke-width="1.4" stroke-dasharray="5 4"/>
 <text x="716" y="548" font-size="16" font-weight="600" fill="#8a5a12">山西古建账号</text><text x="716" y="569" font-size="12.5" fill="#8a8579">B 站 / 抖音</text>
-<rect x="990" y="520" width="200" height="64" rx="12" fill="#ffffff" stroke="#d9d4c7" stroke-width="1.4"/>
-<text x="1006" y="548" font-size="16" font-weight="600" fill="#2a2722">footage-rag</text><text x="1006" y="569" font-size="12.5" fill="#8a8579">实拍素材库</text>
 <rect x="60" y="480" width="210" height="64" rx="12" fill="#ffffff" stroke="#d9d4c7" stroke-width="1.4"/>
 <text x="76" y="508" font-size="16" font-weight="600" fill="#2a2722">mm-codingagent</text><text x="76" y="529" font-size="12.5" fill="#8a8579">自研编码 agent</text>
 <rect x="360" y="480" width="260" height="64" rx="12" fill="#ffffff" stroke="#d9d4c7" stroke-width="1.4"/>

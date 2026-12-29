@@ -3,7 +3,7 @@ title: 用 AI 建模的第一个月
 date: 2026-09-29
 tags: [年度回顾, Blender, 3D, MCP, Three.js]
 summary: 9 月开始让 agent 直接操作 Blender 和写 Three.js。从一把折刀开始，到一颗星球的 530 张渲染、一座程序化生成的江南水乡、应县木塔。一个月里，3D 从零变成了每周都有新东西的一条线，还顺手打开了视频生成的另一种用法。
-draft: true
+draft: false
 ---
 
 9 月之前，我的 3D 经验基本是零。9 月之后，3D 成了每个月都有新场景的一条线。
@@ -28,6 +28,13 @@ draft: true
 
 Dawnscar 是 v0.5 时设计的那颗星球（那一天的过程写在[《一天推完六个版本》](/log/2026-09-10-one-day-five-versions/)里）。之后十天，我让一条 agent 管线接着往下做：先出设定图，再建模，最后批量出电影感的镜头，一共 530 张。
 
+同阶段也顺手测了 Blender 角色灯光和动作管线，下面是一段 24fps 的黄金时刻雪地测试片，以及另一件硬表面 3D 建模渲染（《三体》自然选择号战舰）：
+
+<iframe class="slide-embed" src="/yr2026/demos/blender-ski/" title="Blender 灯光与角色动作实验 · 雪地金光" loading="lazy"></iframe>
+
+![《自然选择号》硬表面 3D 建模渲染](/yr2026/evidence/natural-selection-hero.jpg)
+*同阶段用 AI 辅助建模与贴图做出的硬表面战舰渲染（《自然选择号》）。*
+
 ## 江南水乡：从网页 3D 到视频
 
 这是那个月最意外的一件事。
@@ -43,13 +50,17 @@ Dawnscar 是 v0.5 时设计的那颗星球（那一天的过程写在[《一天�
 - 声音是实时合成的：流水、雨、鸟鸣，还有五声音阶的琴音
 - 可以自己走，也可以坐船游河，或者按画卷的顺序自动巡游
 
+下面是纯代码程序化生成的网页 3D 原版（不含外部模型贴图，点击载入后可直接在文内游河、调时辰与晴雨，或点右上角全屏）：
+
+<iframe class="slide-embed" src="/yr2026/demos/jiangnan-3d/" title="江南水乡 · 纯代码程序化 3D 古镇（可交互）" loading="lazy"></iframe>
+
 但它毕竟是程序化的低多边形，一看就是"游戏画面"。
 
 第二天我试了一件事：把网页里录下来的巡游画面，交给本地的 MiniMax H3 视频模型做"视频到视频"的重渲染。网页负责构图、机位和运动，模型只负责把它画成实拍的质感。
 
-<iframe class="slide-embed" src="/yr2026/jiangnan/" title="江南水乡：网页 3D 录屏与 H3 重渲染对比" loading="lazy" style="aspect-ratio: 32 / 9"></iframe>
+<iframe class="slide-embed" src="/yr2026/jiangnan/" title="江南水乡 · 网页 3D 原片 vs MiniMax H3 AI 重渲染对比" loading="lazy"></iframe>
 
-*左边是网页 3D 的录屏，右边是 H3 重渲染的结果。镜头、构图、桥和房子的位置都没变，只是"画法"换了。*
+*左右拖动光条（或开启自动扫屏）即可逐帧对比：左侧是程序化 Three.js 网页 3D 原片，右侧是 MiniMax H3 AI 重渲染的实拍质感，镜头与构图严丝合缝。*
 
 ![石拱桥一段：左为网页录屏，右为 H3 重渲染](/yr2026/jiangnan/compare-bridge.jpg)
 *虹桥这一段。网页里的木桥和人群，到了右边变成了有质感的木构和行人。*
@@ -63,6 +74,20 @@ Dawnscar 是 v0.5 时设计的那颗星球（那一天的过程写在[《一天�
 
 折刀和星球是练手。山西古建微缩街景和应县木塔是认真的：我在筹备一个以山西古建筑为题材的内容账号，周末会去实地拍。
 
-电脑里先把建筑搭出来，可以提前找角度、想镜头，再去现场拍；拍回来的实拍素材进素材库 footage-rag，两边对得上。这条线后来一直延续到 12 月，两天做出了一整座古城，写在[《两天，一座古城》](/works/2026-12-02-xihengfu/)里。
+电脑里先把建筑搭出来，可以提前找角度、想镜头。下面就是 9 月底做出的四座山西古建微缩 3D 街景（点击卡片可进 360° 交互场景），以及其中两座的 Blender 原渲染图：
+
+<iframe class="slide-embed" src="/yr2026/demos/shanxi-dioramas/" title="山西古建筑 · 微缩 3D 街景交互图鉴" loading="lazy" style="aspect-ratio: 16 / 10"></iframe>
+
+![悬空寺微缩 3D 场景渲染](/yr2026/evidence/shanxi-xuankong.jpg)
+*北魏悬空寺崖壁半插飞梁的微缩 3D 渲染。*
+
+![佛光寺东大殿微缩 3D 场景渲染](/yr2026/evidence/shanxi-foguang.jpg)
+*五台山佛光寺东大殿单檐庑殿顶与斗拱结构微缩渲染。*
+
+这条线后来一直延续到 12 月，两天做出了一整座古城，写在[《两天，一座古城》](/works/2026-12-02-xihengfu/)里。
 
 10 月还用同样的方法做了一个苏式园林"听雨园"的网页场景。到年底，3D 已经是我每个月都会碰的东西了。
+
+<iframe class="slide-embed" src="/yr2026/demos/suzhou-garden/" title="听雨园 · 苏式庭园网页 3D（可交互）" loading="lazy"></iframe>
+
+*支持晨、暮、夜三时辰切换、微风/清风吹拂竹影莲池、点击水面泛起涟漪吸引锦鲤聚拢，以及穿过月洞门步入内园“竹里馆”。同年的另外几个可玩 3D 与网页小游戏单独收在[这里](/works/2026-12-22-playable-worlds/)。*

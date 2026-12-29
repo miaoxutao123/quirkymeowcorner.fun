@@ -3,7 +3,7 @@ title: 在 Minecraft 里养一个会自己进化的 agent
 date: 2026-12-07
 tags: [年度回顾, Minecraft, agent, AstrBot]
 summary: 10 月底先做了一个能陪玩、能和微信互通的 MC 机器人，还给它做了人设、皮肤和 3D 模型；12 月初又做了一个会自己修技能、一代代评估的自进化 agent。部分端到端测试没过，诊断报告都留着。
-draft: true
+draft: false
 ---
 
 这条线有两段，隔了一个多月。

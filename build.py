@@ -9,6 +9,7 @@
 """
 import html
 import json
+import os
 import re
 import shutil
 import sys
@@ -16,6 +17,8 @@ from datetime import date, datetime
 from pathlib import Path
 
 import mdrender
+
+INCLUDE_DRAFTS = os.environ.get("INCLUDE_DRAFTS", "").strip().lower() in ("1", "true", "yes")
 
 ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
@@ -34,6 +37,27 @@ CAT_SVG = """<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" focusab
 <path fill="currentColor" d="M4.1 2.1 L7.4 7.7 L8.6 7.7 L11.9 2.1
   L13.2 7 A5.15 5.15 0 0 1 8 14.2 A5.15 5.15 0 0 1 2.8 7 Z"/>
 </svg>"""
+
+# Duet v4 风格：暖橙双色线面动效图标（无背景圆底）
+SEC_ICONS = {
+    "log": """<svg class="ic-wave" viewBox="0 0 32 32" focusable="false">
+  <rect class="d-fill d-stroke b1" x="4" y="12" width="5" height="10" rx="2.5"/>
+  <rect class="d-fill d-stroke b2" x="13.5" y="5" width="5" height="22" rx="2.5"/>
+  <rect class="d-fill d-stroke b3" x="23" y="9" width="5" height="14" rx="2.5"/>
+</svg>""",
+    "works": """<svg class="ic-ui" viewBox="0 0 32 32" focusable="false">
+  <rect class="d-fill d-stroke" x="5" y="6" width="22" height="10" rx="5"/>
+  <circle class="d-stroke knob" cx="10.5" cy="11" r="2.7"/>
+  <path class="d-stroke smile" d="M9 22.5 C12 26, 20 26, 23 22.5"/>
+</svg>""",
+    "thoughts": """<svg class="ic-note" viewBox="0 0 32 32" focusable="false">
+  <g class="sheet">
+    <path class="d-fill d-stroke" d="M8 5 H20 L25 10 V27 H8 Z"/>
+    <path class="d-stroke" d="M20 5 V10 H25"/>
+    <path class="d-stroke" d="M12 15 H21 M12 20 H18"/>
+  </g>
+</svg>""",
+}
 
 
 # ---------- front matter ----------
@@ -351,8 +375,12 @@ def post_card(p):
 </article>"""
 
 
+def is_published(p):
+    return INCLUDE_DRAFTS or not p["draft"]
+
+
 def build_index(cfg, posts, days, summary):
-    published = [p for p in posts if not p["draft"]]
+    published = [p for p in posts if is_published(p)]
     lo, hi = (summary.get("range") or ["2025-11-01", "2026-11-27"])
     cal = build_calendar(days, lo, hi)
 
@@ -361,6 +389,18 @@ def build_index(cfg, posts, days, summary):
 
     counts = {s: len([p for p in published if p["section"] == s]) for s in
               ("log", "works", "thoughts")}
+
+    yr_post = next((p for p in published if p["slug"] == "2026-12-31-year-in-review"), None)
+    yr_banner = ""
+    if yr_post:
+        yr_banner = f"""<a class="yr-banner" href="{yr_post['url']}" data-reveal>
+  <div>
+    <span class="yr-banner-k">2026 YEAR IN REVIEW · 含内嵌交互作品</span>
+    <h2>{html.escape(yr_post['title'])}</h2>
+    <p>7 台设备、9 种 AI 工具、505 个会话、1,306 次提交。可交互生态图谱、网页 3D 古镇、双引擎配音实验室与可玩小游戏都收进了这一组专题里。</p>
+  </div>
+  <span class="yr-cta">进入年度专题 →</span>
+</a>"""
 
     stats = ""
     if summary:
@@ -382,6 +422,8 @@ def build_index(cfg, posts, days, summary):
   </div>
 </section>
 
+{yr_banner}
+
 <section class="cal-section" data-reveal>
   <div class="sec-head">
     <h2>产出日历</h2>
@@ -394,18 +436,27 @@ def build_index(cfg, posts, days, summary):
 <section class="sections" data-reveal>
   <div class="sec-grid">
     <a class="sec-card" href="/log/">
-      <h3>{cfg['sections']['log']['title']} <span class="count">{counts['log']}</span></h3>
-      <p>{cfg['sections']['log']['desc']}</p>
+      <span class="sec-ic" aria-hidden="true">{SEC_ICONS['log']}</span>
+      <div class="sec-body">
+        <h3>{cfg['sections']['log']['title']} <span class="count">{counts['log']}</span></h3>
+        <p>{cfg['sections']['log']['desc']}</p>
+      </div>
       <span class="arrow" aria-hidden="true">→</span>
     </a>
     <a class="sec-card" href="/works/">
-      <h3>{cfg['sections']['works']['title']} <span class="count">{counts['works']}</span></h3>
-      <p>{cfg['sections']['works']['desc']}</p>
+      <span class="sec-ic" aria-hidden="true">{SEC_ICONS['works']}</span>
+      <div class="sec-body">
+        <h3>{cfg['sections']['works']['title']} <span class="count">{counts['works']}</span></h3>
+        <p>{cfg['sections']['works']['desc']}</p>
+      </div>
       <span class="arrow" aria-hidden="true">→</span>
     </a>
     <a class="sec-card" href="/thoughts/">
-      <h3>{cfg['sections']['thoughts']['title']} <span class="count">{counts['thoughts']}</span></h3>
-      <p>{cfg['sections']['thoughts']['desc']}</p>
+      <span class="sec-ic" aria-hidden="true">{SEC_ICONS['thoughts']}</span>
+      <div class="sec-body">
+        <h3>{cfg['sections']['thoughts']['title']} <span class="count">{counts['thoughts']}</span></h3>
+        <p>{cfg['sections']['thoughts']['desc']}</p>
+      </div>
       <span class="arrow" aria-hidden="true">→</span>
     </a>
   </div>
@@ -420,7 +471,7 @@ def build_index(cfg, posts, days, summary):
 
 
 def build_section(cfg, section, posts):
-    items = [p for p in posts if p["section"] == section and not p["draft"]]
+    items = [p for p in posts if p["section"] == section and is_published(p)]
     meta = cfg["sections"][section]
     cards = "".join(post_card(p) for p in items) or '<p class="empty">这一栏还是空的。</p>'
 
@@ -472,7 +523,7 @@ def build_day(cfg, d, posts):
     """单日详情。这是日历点击后的落地页，也是"这天有产出"的证据页。"""
     if not d:
         return None
-    related = [p for p in posts if p["date_str"] == d["date"] and not p["draft"]]
+    related = [p for p in posts if p["date_str"] == d["date"] and is_published(p)]
 
     hl = ""
     if d["highlights"]:
@@ -590,7 +641,7 @@ def main():
     for section in ("log", "works", "thoughts"):
         write(DIST / section / "index.html", build_section(cfg, section, posts))
 
-    published = [p for p in posts if not p["draft"]]
+    published = [p for p in posts if is_published(p)]
     for p in published:
         write(DIST / p["section"] / p["slug"] / "index.html", build_post(cfg, p))
 
@@ -631,8 +682,8 @@ def main():
         "description": cfg["site"]["description"],
         "start_url": "/",
         "display": "browser",
-        "background_color": "#fdfcf7",
-        "theme_color": "#4538c9",
+        "background_color": "#fff1e4",
+        "theme_color": "#ff8a00",
         "lang": cfg["site"]["lang"],
         "icons": [
             {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},

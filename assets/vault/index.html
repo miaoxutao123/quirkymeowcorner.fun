@@ -7,28 +7,62 @@
 <title>技术附录 · 怪猫角落</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<script>
+(function(){try{var t=localStorage.getItem('theme');
+if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();
+</script>
 <style>
-  .vault-form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1.5rem 0; }
-  .vault-form input { flex: 1 1 16rem; padding: .6rem .8rem; font: inherit; border: 1px solid currentColor; border-radius: .5rem; background: transparent; color: inherit; }
-  .vault-form button { padding: .6rem 1.2rem; font: inherit; border: 0; border-radius: .5rem; cursor: pointer; }
+  .vault-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 28px 30px;
+    box-shadow: var(--shadow-md);
+  }
+  .vault-form { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0 10px; }
+  .vault-form input {
+    flex: 1 1 16rem;
+    padding: 11px 16px;
+    font: inherit;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .vault-form input:focus { outline: 2px solid var(--orange); border-color: transparent; }
+  .vault-form button {
+    padding: 11px 24px;
+    font: 600 14.5px/1 var(--sans);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    color: #fff;
+    background:
+      radial-gradient(120% 100% at 30% -10%, rgba(255,255,255,.52), transparent 55%),
+      var(--hot);
+    box-shadow: inset 0 2px 1px rgba(255,255,255,.55), 0 10px 22px -8px color-mix(in srgb, var(--hot) 80%, transparent);
+  }
   .vault-form[hidden] { display: none; }
-  .vault-msg { min-height: 1.5em; opacity: .8; }
-  .vault-doc table { display: block; overflow-x: auto; border-collapse: collapse; }
-  .vault-doc th, .vault-doc td { border: 1px solid rgba(127,127,127,.35); padding: .35rem .6rem; vertical-align: top; }
+  .vault-msg { min-height: 1.5em; font-size: 13.5px; color: var(--ink-2); }
+  .vault-doc { margin-top: 24px; }
+  .vault-doc table { display: block; overflow-x: auto; border-collapse: collapse; margin: 14px 0; }
+  .vault-doc th, .vault-doc td { border: 1px solid var(--line); padding: 7px 11px; vertical-align: top; }
 </style>
 </head>
 <body>
 <main class="wrap" id="main">
   <section class="post">
-    <h1>技术附录 · 2026 年度回顾</h1>
-    <p>这一页需要密钥。内容在浏览器里本地解密，口令不会发到任何服务器。</p>
-    <form class="vault-form" id="f">
-      <input id="k" type="password" autocomplete="current-password" placeholder="输入密钥" aria-label="密钥" required>
-      <button type="submit">打开</button>
-    </form>
-    <p class="vault-msg" id="m" role="status"></p>
-    <article class="vault-doc" id="doc" hidden></article>
-    <p><a href="/">回到首页</a></p>
+    <div class="vault-card">
+      <h1>技术附录 · 2026 年度回顾</h1>
+      <p style="color:var(--ink-2)">这一页需要密钥。内容在浏览器里本地 AES-256-GCM 解密，口令不会发到任何服务器。</p>
+      <form class="vault-form" id="f">
+        <input id="k" type="password" autocomplete="current-password" placeholder="输入密钥" aria-label="密钥" required>
+        <button type="submit">本地解密打开</button>
+      </form>
+      <p class="vault-msg" id="m" role="status"></p>
+      <article class="vault-doc prose" id="doc" hidden></article>
+      <p style="margin-top:24px"><a href="/">← 回到怪猫角落首页</a></p>
+    </div>
   </section>
 </main>
 <script>
