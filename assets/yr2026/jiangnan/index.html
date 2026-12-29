@@ -4,13 +4,183 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>江南水乡：网页 3D 录屏与 H3 重渲染对比</title>
+<title>江南水乡 · 网页 3D 原片 vs MiniMax H3 AI 重渲染对比</title>
+<link rel="stylesheet" href="/yr2026/player.css">
 <style>
-  html, body { margin: 0; height: 100%; background: #111; }
-  video { display: block; width: 100%; height: 100%; object-fit: contain; }
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#140e0b;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.cmp-wrap{position:relative;width:100%;height:100%;overflow:hidden}
+#vid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:ew-resize;touch-action:none}
+.cmp-line{
+  position:absolute;top:0;bottom:0;left:50%;width:2.5px;z-index:5;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,194,58,.95),rgba(255,138,0,1),rgba(255,95,109,.95));
+  box-shadow:0 0 18px rgba(255,138,0,.9),0 0 6px rgba(255,255,255,.8);
+  transform:translateX(-50%);
+}
+.cmp-knob{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:42px;height:42px;border-radius:50%;
+  background:radial-gradient(120% 100% at 30% -10%,rgba(255,255,255,.75),transparent 55%),linear-gradient(135deg,#ff5f6d,#ff8a00);
+  border:2px solid #fffaf4;color:#fff;font-size:15px;font-weight:700;
+  display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.55);
+}
+.cmp-tag{
+  position:absolute;top:14px;z-index:5;pointer-events:none;
+  display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;
+  font-size:12px;font-weight:700;letter-spacing:.04em;
+  backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%);
+  box-shadow:0 8px 22px -8px rgba(0,0,0,.6);
+}
+.cmp-tag.off{
+  left:14px;background:rgba(32,24,20,.78);color:#e7d2c0;border:1px solid rgba(255,225,200,.24);
+}
+html.qm-standalone .cmp-tag.off{top:58px}
+.cmp-tag.on{
+  right:14px;background:linear-gradient(135deg,rgba(255,95,109,.88),rgba(255,138,0,.9));
+  color:#fff;border:1px solid rgba(255,235,200,.45);
+}
+.cmp-tag i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cmp-tag.off i{background:#9c887a}
+.cmp-tag.on i{background:#fff3a8;box-shadow:0 0 10px #fff3a8}
+.cmp-hint{
+  position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;
+  padding:5px 12px;border-radius:999px;font-size:11.5px;color:rgba(255,241,230,.88);
+  background:rgba(24,17,13,.66);border:1px solid rgba(255,225,200,.18);
+  backdrop-filter:blur(12px);white-space:nowrap;
+}
+@media(max-width:640px){.cmp-hint{display:none}}
 </style>
 </head>
 <body>
-<video src="compare.mp4" poster="compare-bridge.jpg" autoplay muted loop playsinline controls preload="metadata"></video>
+<div class="cmp-wrap" id="root">
+  <!-- Single vertically-stacked video (top: Three.js 3D original, bottom: H3 photoreal) => 0ms exact frame sync -->
+  <video id="vid" src="split_compare.mp4" poster="compare-bridge.jpg" autoplay muted loop playsinline preload="metadata"></video>
+  <canvas id="cv"></canvas>
+  <div class="cmp-tag off"><i></i>THREE.JS 3D · 原始画面</div>
+  <div class="cmp-hint">左右拖动光条对比 · 0 闪帧逐镜同步</div>
+  <div class="cmp-tag on"><i></i>MINIMAX H3 · AI 重渲染</div>
+  <div class="cmp-line" id="line"><div class="cmp-knob">⇄</div></div>
+</div>
+<script src="/yr2026/player.js"></script>
+<script src="/yr2026/embed-back.js"></script>
+<script>
+(function () {
+  var root = document.getElementById('root');
+  var vid = document.getElementById('vid');
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var line = document.getElementById('line');
+
+  var split = 0.52;
+  var autoSweep = true;
+  var sweepPhase = 0;
+  var dragging = false;
+
+  var btnSweep = document.createElement('button');
+  btnSweep.type = 'button';
+  btnSweep.className = 'vp-btn on';
+  btnSweep.textContent = '自动扫屏';
+  btnSweep.addEventListener('click', function () {
+    autoSweep = !autoSweep;
+    btnSweep.classList.toggle('on', autoSweep);
+  });
+
+  var btnFlip = document.createElement('button');
+  btnFlip.type = 'button';
+  btnFlip.className = 'vp-btn';
+  btnFlip.textContent = '原片 / 重渲染';
+  btnFlip.addEventListener('click', function () {
+    autoSweep = false;
+    btnSweep.classList.remove('on');
+    split = split > 0.5 ? 0.04 : 0.96;
+  });
+
+  var player = window.initDuetPlayer({
+    root: root,
+    video: vid,
+    label: '江南水乡 · 4 镜无闪帧 3D 原片 / AI 重渲染对比',
+    disableStageClick: true,
+    extraButtons: [btnSweep, btnFlip]
+  });
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, root.clientWidth);
+    var h = Math.max(1, root.clientHeight);
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+  }
+  resize();
+  new ResizeObserver(resize).observe(root);
+
+  function setSplitFromX(clientX) {
+    var r = root.getBoundingClientRect();
+    split = Math.max(0.02, Math.min(0.98, (clientX - r.left) / Math.max(1, r.width)));
+  }
+
+  cv.addEventListener('pointerdown', function (e) {
+    autoSweep = false;
+    btnSweep.classList.remove('on');
+    dragging = true;
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    setSplitFromX(e.clientX);
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    setSplitFromX(e.clientX);
+  });
+  function stopDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+  cv.addEventListener('pointerup', stopDrag);
+  cv.addEventListener('pointercancel', stopDrag);
+  cv.addEventListener('dblclick', function () { player.togglePlay(); });
+
+  var lastT = performance.now();
+  function render(now) {
+    var dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    if (autoSweep && !vid.paused) {
+      sweepPhase += dt * 0.72;
+      split = 0.5 + 0.38 * Math.sin(sweepPhase);
+    }
+
+    var cw = cv.width, ch = cv.height;
+    ctx.fillStyle = '#140e0b';
+    ctx.fillRect(0, 0, cw, ch);
+
+    var vw = vid.videoWidth || 1280;
+    var vh = (vid.videoHeight || 1440) / 2;
+    if (vid.readyState >= 2 && vw > 0 && vh > 0) {
+      var scale = Math.min(cw / vw, ch / vh);
+      var dw = vw * scale, dh = vh * scale;
+      var dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+      var splitPx = cw * split;
+
+      // Left of split: Three.js 3D original (top half of stacked video)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, splitPx, ch);
+      ctx.clip();
+      ctx.drawImage(vid, 0, 0, vw, vh, dx, dy, dw, dh);
+      ctx.restore();
+
+      // Right of split: MiniMax H3 photoreal (bottom half of stacked video)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(splitPx, 0, cw - splitPx, ch);
+      ctx.clip();
+      ctx.drawImage(vid, 0, vh, vw, vh, dx, dy, dw, dh);
+      ctx.restore();
+    }
+    line.style.left = (split * 100).toFixed(2) + '%';
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
 </body>
 </html>
