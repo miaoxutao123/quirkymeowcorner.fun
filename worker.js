@@ -1,64 +1,47 @@
 /**
- * Minimal Cloudflare Worker for streaming HTTP 206 Partial Content Range requests
- * on /yr2026/*.mp4 and /yr2026/*.mp3 static assets (only invoked on media paths via run_worker_first).
- * Keeps peak memory < 64 KB by slicing the ReadableStream without buffering full MP4s in RAM.
+ * Cloudflare Worker for HTTP 206 Partial Content Range support on /yr2026/*.mp4 and /yr2026/*.mp3.
+ * Only invoked on media routes via wrangler.jsonc `run_worker_first`.
+ * Uses Cloudflare Edge Cache (`caches.default`) + exact byte-range slicing so video/audio
+ * progress-bar seeking works reliably on first load and repeat seeks in every browser.
  */
-function sliceStream(readable, start, end) {
-  let pos = 0;
-  const reader = readable.getReader();
-  return new ReadableStream({
-    async pull(controller) {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) {
-          controller.close();
-          return;
-        }
-        const chunkStart = pos;
-        const chunkEnd = pos + value.byteLength - 1;
-        pos += value.byteLength;
-        if (chunkEnd < start) continue;
-        const from = Math.max(0, start - chunkStart);
-        const to = Math.min(value.byteLength, end - chunkStart + 1);
-        if (to > from) controller.enqueue(value.subarray(from, to));
-        if (chunkEnd >= end) {
-          try { await reader.cancel(); } catch (_) {}
-          controller.close();
-          return;
-        }
-        return;
-      }
-    },
-    cancel() {
-      return reader.cancel();
-    }
-  });
-}
-
 export default {
-  async fetch(request, env) {
-    const res = await env.ASSETS.fetch(request);
-    if (res.status === 206) {
-      const h = new Headers(res.headers);
-      h.set("Accept-Ranges", "bytes");
-      if (!h.has("Cache-Control")) h.set("Cache-Control", "public, max-age=604800");
-      return new Response(res.body, { status: 206, headers: h });
-    }
-    if (res.status !== 200) return res;
-
-    const headers = new Headers(res.headers);
-    headers.set("Accept-Ranges", "bytes");
-    if (!headers.has("Cache-Control")) headers.set("Cache-Control", "public, max-age=604800");
-
+  async fetch(request, env, ctx) {
+    const cache = caches.default;
+    const cleanUrl = new URL(request.url).toString();
+    const cacheKey = new Request(cleanUrl, { method: "GET" });
     const range = request.headers.get("Range");
-    const total = parseInt(res.headers.get("Content-Length") || "0", 10);
-    if (!range || !total || request.method === "HEAD") {
-      return new Response(request.method === "HEAD" ? null : res.body, { status: 200, headers });
+
+    // Fast path: Cloudflare Edge Cache natively returns 206 for Range requests once cached
+    if (request.method === "GET") {
+      const cached = await cache.match(request);
+      if (cached && (cached.status === 206 || !range)) {
+        return cached;
+      }
+    }
+
+    // Fetch static asset (strip Range header so ASSETS binding returns clean 200 body)
+    const assetRes = await env.ASSETS.fetch(cacheKey);
+    if (assetRes.status !== 200) return assetRes;
+
+    const buf = await assetRes.arrayBuffer();
+    const total = buf.byteLength;
+    const baseHeaders = new Headers(assetRes.headers);
+    baseHeaders.set("Accept-Ranges", "bytes");
+    baseHeaders.set("Cache-Control", "public, max-age=604800");
+    baseHeaders.set("Content-Length", String(total));
+
+    if (request.method === "HEAD") {
+      ctx.waitUntil(cache.put(cacheKey, new Response(buf, { status: 200, headers: baseHeaders })));
+      return new Response(null, { status: 200, headers: baseHeaders });
+    }
+
+    if (!range) {
+      ctx.waitUntil(cache.put(cacheKey, new Response(buf.slice(0), { status: 200, headers: baseHeaders })));
+      return new Response(buf, { status: 200, headers: baseHeaders });
     }
 
     const m = /^bytes=(\d*)-(\d*)$/i.exec(range.trim());
     if (!m) {
-      try { await res.body?.cancel(); } catch (_) {}
       return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${total}` } });
     }
 
@@ -70,13 +53,16 @@ export default {
       end = total - 1;
     }
     if (!Number.isFinite(start) || !Number.isFinite(end) || start >= total || start > end) {
-      try { await res.body?.cancel(); } catch (_) {}
       return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${total}` } });
     }
     end = Math.min(end, total - 1);
 
-    headers.set("Content-Range", `bytes ${start}-${end}/${total}`);
-    headers.set("Content-Length", String(end - start + 1));
-    return new Response(sliceStream(res.body, start, end), { status: 206, headers });
+    const slice = buf.slice(start, end + 1);
+    ctx.waitUntil(cache.put(cacheKey, new Response(buf, { status: 200, headers: baseHeaders })));
+
+    const h206 = new Headers(baseHeaders);
+    h206.set("Content-Range", `bytes ${start}-${end}/${total}`);
+    h206.set("Content-Length", String(slice.byteLength));
+    return new Response(slice, { status: 206, headers: h206 });
   }
 };
