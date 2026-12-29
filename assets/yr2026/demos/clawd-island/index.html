@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Clawd 的小岛</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='2' y='4' width='12' height='7' rx='1' fill='%23d97757'/><rect x='5' y='6' width='1.4' height='2.6' fill='%23141414'/><rect x='9.6' y='6' width='1.4' height='2.6' fill='%23141414'/><rect x='3' y='11' width='1.6' height='3' fill='%23b85f42'/><rect x='11.4' y='11' width='1.6' height='3' fill='%23b85f42'/></svg>" />
+<style>
+  :root {
+    --cream: #faf6ef; --ink: #2b2622; --muted: #7a6f66; --accent: #d97757; --accent-d: #b85f42;
+    --panel: rgba(250, 246, 239, 0.92); --line: rgba(43, 38, 34, 0.12);
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd8ee; color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+  #app canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  .hidden { display: none !important; }
+  button { font: inherit; cursor: pointer; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  #topleft { position: absolute; left: 16px; top: 16px; display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 140px); }
+  .chip { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px;
+    box-shadow: 0 4px 16px rgba(43,38,34,.12); backdrop-filter: blur(6px); }
+  #inv { display: flex; align-items: center; gap: 10px; }
+  .slot { width: 26px; height: 26px; border-radius: 8px; border: 2px dashed rgba(43,38,34,.25); display: grid; place-items: center; }
+  .slot.got { border-style: solid; border-color: transparent; }
+  .slot.got::after { content: ""; width: 12px; height: 18px; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); background: var(--c); filter: drop-shadow(0 0 4px var(--c)); }
+  #tok { font-family: var(--mono); font-weight: 700; display: flex; align-items: center; gap: 6px; padding-left: 8px; border-left: 1px solid var(--line); }
+  #tok i { width: 14px; height: 14px; background: #f2c14e; clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); display: inline-block; }
+  #badge { font-family: var(--mono); font-weight: 700; display: flex; align-items: center; gap: 4px; padding-left: 8px; border-left: 1px solid var(--line); }
+  #tok.pulse { animation: tokPulse .5s ease-out; }
+  @keyframes tokPulse { 40% { transform: scale(1.35); color: #c98a00; } }
+  #minimap { position: absolute; right: 16px; top: 66px; width: 150px; height: 150px; border-radius: 50%;
+    box-shadow: 0 4px 16px rgba(43,38,34,.25), 0 0 0 3px var(--panel); }
+  #lvl { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); text-align: center; pointer-events: auto;
+    max-width: min(560px, calc(100vw - 380px)); padding: 10px 16px; }
+  #lvl.side { left: 16px; top: 108px; transform: none; text-align: left; max-width: 260px; }
+  #lvl .lt { font-weight: 800; font-size: 16px; }
+  #lvl .lo { font-size: 14px; line-height: 1.5; margin-top: 2px; }
+  #lvl .lo b { color: var(--accent-d); }
+  #lvl button { margin-top: 6px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 3px 10px; font-size: 12px; color: var(--muted); }
+  #quiz { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(620px, calc(100vw - 32px));
+    text-align: center; pointer-events: none; transition: opacity .2s; }
+  #quiz.hidden { display: block; opacity: 0; }
+  #quiz .q { display: inline-block; background: rgba(97,92,237,.94); color: #fff; font-weight: 800; font-size: 26px; line-height: 1.3;
+    padding: 10px 22px; border-radius: 16px; box-shadow: 0 6px 20px rgba(60,40,160,.35); }
+  #quiz .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  #quiz .opts span { background: rgba(255,255,255,.94); color: #3b2fbf; font-weight: 800; font-size: 22px; padding: 10px 6px 8px;
+    border-radius: 14px; border: 3px solid transparent; box-shadow: 0 4px 14px rgba(43,38,34,.15); transition: transform .12s, border-color .12s; }
+  #quiz .opts span::before { display: block; font-size: 12px; font-weight: 600; color: #8a84c9; margin-bottom: 2px; }
+  #quiz .opts span:nth-child(1)::before { content: "← 左道"; }
+  #quiz .opts span:nth-child(2)::before { content: "中道"; }
+  #quiz .opts span:nth-child(3)::before { content: "右道 →"; }
+  #quiz .opts span.on { border-color: #615ced; transform: translateY(-3px) scale(1.04); background: #fff; }
+  #quiz .opts span.ok { background: #4fdc82; color: #fff; } #quiz .opts span.ok::before { color: #e8fff0; }
+  #quiz .opts span.no { opacity: .35; }
+  #quiz .dist { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; color: #4b3fd6; background: rgba(255,255,255,.9); padding: 4px 12px; border-radius: 10px; max-width: 100%; }
+  #objective { font-size: 14px; line-height: 1.45; }
+  #objective b { color: var(--accent-d); }
+  #btns { position: absolute; right: 16px; top: 16px; display: flex; gap: 8px; pointer-events: auto; }
+  .ib { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel);
+    box-shadow: 0 4px 16px rgba(43,38,34,.12); font-size: 18px; display: grid; place-items: center; color: var(--ink); }
+  .ib:hover { background: #fff; }
+  #prompt { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); pointer-events: auto; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; font-size: 15px; animation: pop .18s ease-out; }
+  kbd { font-family: var(--mono); background: var(--ink); color: var(--cream); border-radius: 7px; padding: 2px 8px; font-size: 13px; font-weight: 700; box-shadow: 0 2px 0 #000; }
+  #toast { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); font-size: 18px; font-weight: 700;
+    background: var(--ink); color: var(--cream); padding: 10px 20px; border-radius: 999px; opacity: 0; transition: opacity .3s, transform .3s; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+  @keyframes pop { from { transform: translateX(-50%) scale(.9); opacity: 0; } }
+
+  #dialog { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); width: min(720px, calc(100vw - 32px));
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 20px 18px; pointer-events: auto; cursor: pointer;
+    box-shadow: 0 10px 40px rgba(43,38,34,.25); }
+  #dialog .who { display: inline-block; font-weight: 800; font-size: 13px; letter-spacing: .04em; color: #fff; background: var(--accent); border-radius: 999px; padding: 3px 10px; margin-bottom: 8px; }
+  #dialog .text { font-size: 17px; line-height: 1.6; min-height: 54px; white-space: pre-wrap; }
+  #dialog .text code { font-family: var(--mono); background: rgba(217,119,87,.14); padding: 0 5px; border-radius: 5px; }
+  #dialog .next { position: absolute; right: 18px; bottom: 12px; font-size: 12px; color: var(--muted); animation: bob 1s infinite; }
+  @keyframes bob { 50% { transform: translateY(3px); } }
+
+  /* ---------- 全屏面板 ---------- */
+  .screen { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; pointer-events: auto; }
+  .card { background: var(--cream); border-radius: 24px; padding: 32px 36px; width: min(560px, 100%); box-shadow: 0 30px 80px rgba(43,38,34,.35);
+    border: 1px solid var(--line); max-height: calc(100vh - 32px); overflow: auto; }
+  .card h1 { margin: 0 0 4px; font-size: 34px; letter-spacing: .02em; display: flex; align-items: center; gap: 12px; }
+  .card h1 svg { width: 46px; height: 46px; }
+  .card .sub { color: var(--muted); margin: 0 0 20px; line-height: 1.6; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 14px; align-items: center; margin-bottom: 24px; }
+  .keys span:nth-child(odd) { text-align: right; }
+  .btn { background: var(--accent); color: #fff; border: 0; border-radius: 14px; padding: 13px 26px; font-size: 17px; font-weight: 800; box-shadow: 0 4px 0 var(--accent-d); }
+  .btn:hover { filter: brightness(1.05); } .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--accent-d); }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: none; border: 1px solid var(--line); }
+  #start { background: radial-gradient(ellipse at 50% 120%, rgba(217,119,87,.35), transparent 60%), rgba(20, 30, 40, .35); }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; background: #9fd8ee; font-family: var(--mono); font-size: 16px; color: var(--ink); z-index: 10; }
+  #loading .bar { width: 220px; height: 8px; border-radius: 99px; background: rgba(43,38,34,.15); margin-top: 12px; overflow: hidden; }
+  #loading .bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  #end .stats { display: flex; gap: 12px; margin: 16px 0 22px; }
+  #end .stat { flex: 1; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
+  #end .stat b { display: block; font-family: var(--mono); font-size: 24px; color: var(--accent-d); }
+  #fade { position: fixed; inset: 0; background: #0d2a3a; opacity: 0; pointer-events: none; transition: opacity .35s; }
+
+  /* ---------- 触屏 ---------- */
+  #touch { position: fixed; inset: 0; pointer-events: none; }
+  #joy { position: absolute; left: 28px; bottom: 28px; width: 128px; height: 128px; border-radius: 50%; background: rgba(250,246,239,.35); border: 2px solid rgba(250,246,239,.7); pointer-events: auto; touch-action: none; }
+  #joy i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: rgba(250,246,239,.9); }
+  .tb { position: absolute; width: 70px; height: 70px; border-radius: 50%; border: 0; background: rgba(250,246,239,.85); font-weight: 800; font-size: 15px; pointer-events: auto; touch-action: none; color: var(--ink); }
+  #tJump { right: 28px; bottom: 40px; } #tAct { right: 110px; bottom: 90px; background: rgba(217,119,87,.9); color: #fff; }
+  @media (max-width: 640px) {
+    #objective { font-size: 12px; } .card { padding: 24px 22px; } .card h1 { font-size: 26px; }
+    #prompt { bottom: 190px; } #dialog { bottom: 190px; }
+    #minimap { width: 104px; height: 104px; top: 62px; }
+    #lvl { top: auto; bottom: 250px; max-width: calc(100vw - 32px); }
+    #quiz { bottom: 190px; } #quiz .q { font-size: 20px; } #quiz .opts span { font-size: 17px; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<div id="app"></div>
+
+<div id="hud" class="hidden">
+  <div id="topleft">
+    <div id="inv" class="chip">
+      <div class="slot" style="--c:#5ab4ff" data-k="blue"></div>
+      <div class="slot" style="--c:#4fdc82" data-k="green"></div>
+      <div class="slot" style="--c:#ff9d4d" data-k="orange"></div>
+      <div id="tok"><i></i><span>0/12</span></div>
+      <div id="badge">🏅<span>0/8</span></div>
+    </div>
+    <div id="objective" class="chip"></div>
+  </div>
+  <div id="btns">
+    <button class="ib" id="bNight" title="昼夜切换 (N)">🌙</button>
+    <button class="ib" id="bSound" title="声音 (M)">🔊</button>
+    <button class="ib" id="bHelp" title="操作说明">?</button>
+  </div>
+  <canvas id="minimap" width="150" height="150"></canvas>
+  <div id="quiz" class="hidden"><div class="q"></div><div class="opts"><span></span><span></span><span></span></div><div class="dist"></div></div>
+  <div id="lvl" class="chip hidden"><div class="lt"></div><div class="lo"></div><button id="bExit">离开 <kbd>Esc</kbd></button></div>
+  <div id="prompt" class="chip hidden"><kbd>E</kbd><span></span></div>
+  <div id="toast"></div>
+  <div id="dialog" class="hidden"><div class="who"></div><div class="text"></div><div class="next">E / 空格 ▼</div></div>
+</div>
+
+<div id="touch" class="hidden">
+  <div id="joy"><i></i></div>
+  <button class="tb" id="tAct">互动</button>
+  <button class="tb" id="tJump">跳</button>
+</div>
+
+<div id="start" class="screen hidden">
+  <div class="card">
+    <h1><svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="7" rx="1.2" fill="#d97757"/><rect x="5" y="6" width="1.4" height="2.6" fill="#141414"/><rect x="9.6" y="6" width="1.4" height="2.6" fill="#141414"/><rect x="0.6" y="7" width="1.6" height="1.8" fill="#d97757"/><rect x="13.8" y="7" width="1.6" height="1.8" fill="#d97757"/><rect x="3" y="11" width="1.4" height="2.6" fill="#b85f42"/><rect x="5.6" y="11" width="1.4" height="2.6" fill="#b85f42"/><rect x="9" y="11" width="1.4" height="2.6" fill="#b85f42"/><rect x="11.6" y="11" width="1.4" height="2.6" fill="#b85f42"/></svg>Clawd 的小岛</h1>
+    <p class="sub">一场风暴吹散了主终端的三颗能量水晶。<br/>帮 Clawd 在小岛上找回它们，让终端重新开机吧！</p>
+    <div class="keys" id="keysDesktop">
+      <span><kbd>W A S D</kbd></span><span>移动（按住 <kbd>Shift</kbd> 跑）</span>
+      <span><kbd>空格</kbd></span><span>跳跃</span>
+      <span><kbd>E</kbd></span><span>互动 / 继续对话</span>
+      <span><kbd>鼠标拖拽</kbd></span><span>转动视角，滚轮缩放</span>
+      <span><kbd>N</kbd> <kbd>M</kbd></span><span>昼夜切换 / 静音</span>
+    </div>
+    <button class="btn" id="bStart">开始冒险</button>
+  </div>
+</div>
+
+<div id="help" class="screen hidden" style="background:rgba(20,30,40,.35)">
+  <div class="card">
+    <h1 style="font-size:24px">操作说明</h1>
+    <div class="keys" style="margin-top:16px">
+      <span><kbd>W A S D</kbd> / 方向键</span><span>移动，<kbd>Shift</kbd> 奔跑</span>
+      <span><kbd>空格</kbd></span><span>跳跃（可以跳上矮台子和木箱）</span>
+      <span><kbd>E</kbd></span><span>互动 / 继续对话</span>
+      <span><kbd>鼠标拖拽</kbd></span><span>转动视角，滚轮缩放</span>
+      <span><kbd>N</kbd></span><span>昼夜切换（夜里有萤火虫）</span>
+      <span><kbd>M</kbd></span><span>静音</span>
+      <span>推箱子</span><span>朝木箱一直走，就能把它推动一格</span>
+      <span><kbd>Esc</kbd> / <kbd>R</kbd></span><span>离开关卡 / 部分关卡重来</span>
+      <span>星环传送门</span><span>石院西边的紫色拱门，通往 8 个 AI 模型关卡</span>
+      <span>代币</span><span>金色光柱 + 小地图金点，靠近会叮叮响</span>
+      <span>卡关了？</span><span>问问出生点旁边的调试鸭</span>
+    </div>
+    <button class="btn" id="bHelpClose">知道了</button>
+  </div>
+</div>
+
+<div id="end" class="screen hidden" style="background:rgba(20,30,40,.3)">
+  <div class="card">
+    <h1 style="font-size:28px">🎉 终端重启成功！</h1>
+    <p class="sub">小岛的灯一盏盏亮了起来。Clawd 开心地挥了挥小短手。</p>
+    <div class="stats">
+      <div class="stat"><b id="eTime">--</b>用时</div>
+      <div class="stat"><b id="eTok">0/12</b>代币</div>
+    </div>
+    <p class="sub" id="eHint"></p>
+    <button class="btn" id="bEnd">继续闲逛</button>
+  </div>
+</div>
+
+<div id="fade"></div>
+<div id="loading"><div><div id="loadText">正在加载小岛…</div><div class="bar"><i id="loadBar"></i></div></div></div>
+
+<script type="module" src="./src/main.js"></script>
+<script src="/yr2026/embed-back.js"></script>
+</body>
+</html>

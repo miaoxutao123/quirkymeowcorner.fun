@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>粒子生态园 · Particle Garden</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<header id="titleBar">
+  <h1>粒子生态园</h1>
+  <div class="sub">种子 <span id="seedLabel" title="点击复制链接">—</span> · <span id="statLabel">—</span></div>
+</header>
+
+<div id="toast"></div>
+<div id="flash"></div>
+
+<section id="matrixPanel" class="hidden">
+  <div class="panelHead">
+    <b>🧪 生态配方矩阵</b>
+    <span class="hint">行=感受者 列=施加者 · 上下拖动格子调数值 · 右键归零</span>
+  </div>
+  <div id="matrixGrid"></div>
+  <div class="panelFoot">
+    <button id="mxRandom" class="mini">🎲 随机配方</button>
+    <button id="mxSym" class="mini">🪞 对称化</button>
+  </div>
+</section>
+
+<section id="helpPanel" class="hidden">
+  <div class="panelHead"><b>❓ 玩法</b></div>
+  <ul>
+    <li>六种粒子按左下矩阵互相吸引/排斥,会自组织出"细胞""虫子""漩涡"</li>
+    <li>左键=当前工具 · 右键=排斥 · 空格=暂停 · F=全屏</li>
+    <li>快捷键:Q 吸引 / W 排斥 / E 搅拌 / R 播撒 / T 抹除,1~6 选物种</li>
+    <li>🧬 演化开启时配方每 6 秒自动突变,生物随时间进化</li>
+    <li>☄️ 大灭绝:只留 10% 幸存者 + 配方剧变,看生态如何重启</li>
+    <li>🔊 声音:每个物种对应一个五声音阶音符,越活跃越常发声</li>
+    <li>🔗 复制种子链接,朋友打开就是同一颗"生命"</li>
+  </ul>
+</section>
+
+<footer id="toolbar">
+  <div class="group" id="toolGroup">
+    <button class="tool active" data-tool="attract" title="Q">🧲 吸引</button>
+    <button class="tool" data-tool="repel" title="W">💨 排斥</button>
+    <button class="tool" data-tool="stir" title="E">🌀 搅拌</button>
+    <button class="tool" data-tool="sow" title="R">🌱 播撒</button>
+    <button class="tool" data-tool="erase" title="T">🧽 抹除</button>
+  </div>
+  <div class="group" id="speciesGroup" title="选择物种(播撒/发声用)"></div>
+  <div class="group">
+    <button id="btnPause" title="空格">⏸</button>
+    <button id="btnNew" title="全新宇宙">🎲</button>
+    <button id="btnExtinct" title="大灭绝">☄️</button>
+    <button id="btnEvolve" class="toggleBtn on" title="演化开关">🧬</button>
+    <button id="btnAudio" class="toggleBtn on" title="声音开关">🔊</button>
+    <button id="btnMatrix" class="toggleBtn" title="配方矩阵">🧪</button>
+    <button id="btnHelp" class="toggleBtn" title="玩法说明">❓</button>
+    <button id="btnShot" title="保存截图">📷</button>
+    <button id="btnShare" title="复制种子链接">🔗</button>
+  </div>
+  <div class="group sliders">
+    <label>粒子 <input type="range" id="sldN" min="500" max="6000" step="100" value="3000"><span id="sldNv">3000</span></label>
+    <label>流速 <input type="range" id="sldSpeed" min="0.2" max="2.5" step="0.1" value="1"><span id="sldSpv">1.0×</span></label>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+<script src="/yr2026/embed-back.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>江南水乡 · 清明上河</title>
+<link rel="icon" href="data:," />
+<style>
+  :root {
+    --ink: #2b1f18;
+    --paper: rgba(246, 239, 222, 0.92);
+    --seal: #b3261e;
+    --font: "KaiTi", "STKaiti", "楷体", "Kaiti SC", "Songti SC", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #d8d2c0; font-family: var(--font); color: var(--ink); user-select: none; }
+  #app canvas { display: block; touch-action: none; }
+  button, select { font-family: var(--font); }
+
+  /* 加载 */
+  #loading { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #f4ecd8 0%, #e2d6b8 70%, #cfc1a0 100%); transition: opacity 1.4s; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  #loading h1 { font-size: 64px; letter-spacing: 0.35em; margin: 0 0 6px; font-weight: normal; writing-mode: horizontal-tb; }
+  #loading .sub { font-size: 20px; letter-spacing: 0.5em; opacity: 0.7; margin-bottom: 48px; }
+  #loading .seal { position: absolute; top: calc(50% - 120px); right: calc(50% - 260px); width: 54px; height: 54px; border: 3px solid var(--seal); color: var(--seal);
+    font-size: 20px; line-height: 22px; display: grid; place-items: center; text-align: center; transform: rotate(6deg); padding: 3px; }
+  #load-track { width: 320px; height: 3px; background: rgba(43, 31, 24, 0.15); }
+  #load-bar { height: 100%; width: 0; background: var(--ink); transition: width 0.3s; }
+  #load-text { margin-top: 14px; font-size: 16px; letter-spacing: 0.2em; opacity: 0.75; }
+  #loading .poem { position: absolute; bottom: 8%; font-size: 17px; letter-spacing: 0.25em; opacity: 0.55; }
+
+  /* 标题 */
+  #title { position: fixed; top: 18px; left: 22px; z-index: 5; pointer-events: none; display: flex; gap: 12px; align-items: flex-start; }
+  #title .name { writing-mode: vertical-rl; font-size: 34px; letter-spacing: 0.25em; color: #1e1510; text-shadow: 0 0 12px rgba(255, 250, 235, 0.9), 0 0 3px rgba(255, 250, 235, 0.9); }
+  #title .seal2 { width: 34px; border: 2px solid var(--seal); color: var(--seal); font-size: 14px; line-height: 16px; padding: 3px 2px; writing-mode: vertical-rl; background: rgba(255, 250, 240, 0.6); margin-top: 6px; }
+
+  /* 面板 */
+  .panel { position: fixed; z-index: 6; background: var(--paper); border: 1px solid rgba(90, 60, 40, 0.35); box-shadow: 0 6px 24px rgba(40, 30, 20, 0.25); border-radius: 4px; }
+  #modes { bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 8px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 96vw; }
+  .btn { border: 1px solid rgba(80, 50, 30, 0.45); background: rgba(255, 252, 244, 0.7); color: var(--ink); padding: 7px 16px; font-size: 17px; cursor: pointer; border-radius: 3px; letter-spacing: 0.1em; transition: all 0.2s; }
+  .btn:hover { background: #fffaf0; }
+  .btn.on { background: var(--ink); color: #f6efde; border-color: var(--ink); }
+  .btn.big { font-size: 20px; padding: 8px 22px; }
+  .btn.sm { font-size: 14px; padding: 5px 10px; }
+  .sep { width: 1px; height: 28px; background: rgba(80, 50, 30, 0.3); margin: 0 4px; }
+  .sub-auto, .sub-free { display: flex; gap: 6px; align-items: center; }
+  body[data-mode="free"] .sub-auto { display: none; }
+  body:not([data-mode="free"]) .sub-free { display: none; }
+  #tour-speed { width: 80px; accent-color: #6a3a24; }
+
+  #settings { top: 18px; right: 18px; padding: 12px 14px; width: 290px; font-size: 15px; }
+  #settings .btn { white-space: nowrap; }
+  #settings .row { display: flex; align-items: center; justify-content: space-between; margin: 6px 0; gap: 8px; }
+  #clock { font-size: 20px; letter-spacing: 0.1em; text-align: center; margin-bottom: 4px; }
+  #hour { width: 100%; accent-color: #6a3a24; }
+  select { background: rgba(255, 252, 244, 0.8); border: 1px solid rgba(80, 50, 30, 0.45); font-size: 14px; padding: 3px; }
+  #stats { font-size: 11px; opacity: 0.6; font-family: monospace; margin-top: 6px; text-align: center; }
+
+  #mapbox { bottom: 20px; left: 18px; padding: 6px; }
+  #minimap { display: block; width: 300px; height: 136px; cursor: crosshair; border: 1px solid rgba(80, 50, 30, 0.3); }
+  #mapbox .tip { font-size: 12px; opacity: 0.6; text-align: center; margin-top: 3px; }
+
+  /* 字幕 */
+  #caption { position: fixed; z-index: 4; left: 50%; bottom: 150px; transform: translate(-50%, 10px); text-align: center; opacity: 0; transition: all 1.2s ease; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(246, 239, 222, 0.82) 18%, rgba(246, 239, 222, 0.82) 82%, transparent); padding: 14px 110px 16px; }
+  #caption.show { opacity: 1; transform: translate(-50%, 0); }
+  #cap-title { font-size: 30px; letter-spacing: 0.5em; margin-bottom: 6px; color: #3a1f14; }
+  #cap-title::before, #cap-title::after { content: "·"; color: var(--seal); margin: 0 0.4em; }
+  #cap-text { font-size: 21px; letter-spacing: 0.15em; }
+  #cap-src { font-size: 15px; opacity: 0.7; margin-top: 6px; letter-spacing: 0.1em; }
+
+  body.capture .panel, body.capture #title, body.capture #caption, body.capture #toast, body.capture #crosshair, body.capture #clickhint, body.capture #help { display: none !important; }
+  #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 7; background: rgba(43, 31, 24, 0.85); color: #f6efde; padding: 8px 18px;
+    font-size: 15px; border-radius: 3px; opacity: 0; transition: opacity 0.6s; pointer-events: none; max-width: 90vw; text-align: center; }
+  #toast.show { opacity: 1; }
+
+  #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.6); z-index: 3; display: none; pointer-events: none; }
+  body[data-mode="free"] #crosshair { display: block; }
+  #clickhint { position: fixed; left: 50%; top: 58%; transform: translateX(-50%); z-index: 3; color: #fff; text-shadow: 0 0 6px #000; font-size: 16px; letter-spacing: 0.2em; display: none; pointer-events: none; }
+  body[data-mode="free"]:not(.locked) #clickhint { display: block; }
+
+  #help { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(30, 22, 16, 0.45); }
+  #help.show { display: flex; }
+  #help .card { background: var(--paper); padding: 26px 34px; max-width: 620px; border: 1px solid rgba(90, 60, 40, 0.4); line-height: 1.9; font-size: 16px; }
+  #help h2 { margin: 0 0 8px; font-weight: normal; letter-spacing: 0.3em; }
+  #help kbd { border: 1px solid #8a6a50; border-bottom-width: 2px; border-radius: 3px; padding: 0 6px; font-family: monospace; font-size: 13px; background: #fffaf0; }
+
+  #joystick { position: fixed; z-index: 8; width: 100px; height: 100px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.6); background: rgba(0, 0, 0, 0.15); display: none; pointer-events: none; }
+  #joystick div { position: absolute; left: 30px; top: 30px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, 0.6); }
+  #touchfly { position: fixed; right: 20px; bottom: 110px; z-index: 8; display: none; flex-direction: column; gap: 8px; }
+  @media (pointer: coarse) { body[data-mode="free"] #touchfly { display: flex; } #clickhint { display: none !important; } }
+  @media (max-width: 760px) {
+    #settings { width: 190px; font-size: 13px; padding: 8px; }
+    #mapbox { display: none; }
+    #title .name { font-size: 24px; }
+    #caption { padding: 10px 30px; bottom: 120px; width: 96vw; }
+    #cap-text { font-size: 16px; }
+    .btn { font-size: 14px; padding: 6px 10px; }
+  }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body data-mode="tour" data-back-pos="tc">
+<div id="app"></div>
+
+<div id="loading">
+  <div class="seal">清明<br />上河</div>
+  <h1>江南水乡</h1>
+  <div class="sub">小桥 · 流水 · 人家</div>
+  <div id="load-track"><div id="load-bar"></div></div>
+  <div id="load-text">展开画卷……</div>
+  <div class="poem">君到姑苏见，人家尽枕河。古宫闲地少，水港小桥多。</div>
+</div>
+
+<div id="title"><div class="name">江南水乡</div><div class="seal2">清明上河</div></div>
+
+<div id="settings" class="panel">
+  <div id="clock">辰时 · 09:30</div>
+  <input id="hour" type="range" min="0" max="23.99" step="0.01" value="9.5" />
+  <div class="row"><label><input id="time-flow" type="checkbox" checked /> 昼夜流转</label><button id="btn-rain" class="btn sm">晴好</button></div>
+  <div class="row"><button id="btn-music" class="btn sm">声·关</button>
+    <select id="quality" title="画质（切换后重新加载）"><option value="ultra">画质·极致</option><option value="high">画质·高</option><option value="medium">画质·中</option><option value="low">画质·低</option></select>
+    <button id="btn-help" class="btn sm">说明</button></div>
+  <div id="stats"></div>
+  <div id="gpu" style="font-size:11px;opacity:.6;text-align:center;font-family:monospace"></div>
+</div>
+
+<div id="mapbox" class="panel"><canvas id="minimap" width="600" height="272"></canvas><div class="tip">点击地图可直接前往该处</div></div>
+
+<div id="modes" class="panel">
+  <button id="btn-free" class="btn big">自由探索</button>
+  <button id="btn-auto" class="btn big on">自动探索</button>
+  <div class="sep"></div>
+  <div class="sub-auto">
+    <button class="btn" data-auto="scroll">画卷巡游</button>
+    <button class="btn" data-auto="boat">乘舟游河</button>
+    <button class="btn" data-auto="follow">随人漫步</button>
+    <button id="btn-pause" class="btn sm">暂停</button>
+    <label title="巡游速度" style="font-size:14px">速 <input id="tour-speed" type="range" min="0.3" max="3" step="0.1" value="1" /></label>
+  </div>
+  <div class="sub-free">
+    <button id="btn-fly" class="btn">步行中</button>
+    <span style="font-size:14px;opacity:.75">WASD 移动 · Shift 奔跑 · 空格 跳/升 · C 降 · F 飞行</span>
+  </div>
+</div>
+
+<div id="caption"><div id="cap-title"></div><div id="cap-text"></div><div id="cap-src"></div></div>
+<div id="toast"></div>
+<div id="crosshair"></div>
+<div id="clickhint">点击画面开始漫游</div>
+<div id="joystick"><div></div></div>
+<div id="touchfly"><button id="t-up" class="btn">升</button><button id="t-down" class="btn">降</button></div>
+
+<div id="help"><div class="card">
+  <h2>游览说明</h2>
+  <b>自由探索</b>：点击画面锁定鼠标，<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 行走，<kbd>Shift</kbd> 奔跑，<kbd>空格</kbd> 跳跃，<kbd>F</kbd> 切换步行/飞行（飞行时 <kbd>空格</kbd> 上升、<kbd>C</kbd> 下降），<kbd>Esc</kbd> 释放鼠标。可走上石拱桥、虹桥与廊桥，点击左下小地图可直接传送。<br />
+  <b>自动探索</b>：<i>画卷巡游</i> 沿《清明上河图》的顺序，由郊野、漕运码头、虹桥、临河街、石拱桥、长街、廊桥，一路至城门与鼓楼；<i>乘舟游河</i> 坐乌篷船顺流而行；<i>随人漫步</i> 跟随一位行人穿街过巷。自动模式下可按住鼠标拖动环顾。<br />
+  <b>快捷键</b>：<kbd>1</kbd> 自由 <kbd>2</kbd> 巡游 <kbd>3</kbd> 乘舟 <kbd>4</kbd> 随人 · <kbd>R</kbd> 晴/雨 · <kbd>N</kbd> 昼/夜 · <kbd>T</kbd> 时间流转 · <kbd>M</kbd> 声音 · <kbd>P</kbd> 暂停巡游 · <kbd>H</kbd> 说明<br />
+  <span style="opacity:.7">点击任意处关闭</span>
+</div></div>
+
+<script type="module" src="./src/main.js"></script>
+<script src="/yr2026/embed-back.js"></script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>配音实验室 · Qwen3-TTS 音色设计与多引擎对比</title>
+<style>
+:root{
+  --bg:#fff1e4; --surf:#fffaf4; --surf2:#ffe4cf; --line:#f2d2b8;
+  --ink:#2a1a12; --ink2:#77584a; --ink3:#9c7b6a;
+  --coral:#ff5f6d; --orange:#ff8a00; --gold:#ffc23a; --hot:#1a73e8;
+  --shadow:0 12px 30px -14px rgba(170,85,35,.22);
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#1c1410; --surf:#271c16; --surf2:#34251d; --line:#4a3428;
+  --ink:#fff1e6; --ink2:#d8bba8; --ink3:#a68a7a;
+  --hot:#5c9dff; --shadow:0 14px 36px -14px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--ink);font:400 14px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+body{display:flex;flex-direction:column;padding:14px 16px;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex-shrink:0}
+.title-grp{display:flex;align-items:center;gap:10px}
+.ic{width:28px;height:28px;flex-shrink:0}
+.title-grp h1{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.title-grp small{display:block;font-size:11.5px;color:var(--ink2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{
+  border:1px solid var(--line);background:var(--surf);color:var(--ink2);
+  font:600 12px/1 var(--sans);padding:8px 13px;border-radius:999px;cursor:pointer;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s,box-shadow .2s;
+}
+.tab:hover{transform:translateY(-1px);color:var(--ink)}
+.tab.on{
+  background:radial-gradient(120% 100% at 30% -10%,rgba(255,255,255,.5),transparent 55%),linear-gradient(135deg,var(--coral),var(--orange));
+  color:#fff;border-color:transparent;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 8px 18px -8px rgba(255,95,109,.7);
+}
+.stage{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:12px;flex:1;min-height:0;
+}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start;overflow:auto;padding-right:2px}
+.item{
+  border:1px solid var(--line);background:var(--surf);border-radius:18px;padding:11px 13px;
+  cursor:pointer;text-align:left;color:var(--ink);position:relative;overflow:hidden;
+  transition:transform .28s cubic-bezier(.34,1.56,.64,1),border-color .2s,box-shadow .2s,border-radius .3s;
+}
+.item:hover{transform:translateY(-2px);border-color:var(--orange);border-radius:24px 12px 24px 12px}
+.item.on{
+  border-color:var(--coral);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--orange) 12%,var(--surf)),var(--surf));
+  box-shadow:var(--shadow);
+}
+.item .row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.item .name{font-weight:700;font-size:13.5px}
+.badge{
+  font:600 10.5px/1 var(--mono);padding:3px 7px;border-radius:999px;
+  background:var(--surf2);color:var(--ink2);white-space:nowrap;
+}
+.item.on .badge{background:color-mix(in srgb,var(--coral) 18%,var(--surf));color:var(--coral)}
+.item .desc{font-size:11.5px;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.player{
+  background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:16px 18px;
+  display:flex;flex-direction:column;gap:11px;box-shadow:var(--shadow);position:relative;overflow:auto;
+}
+.player::before{
+  content:"";position:absolute;inset:-40% -20% auto auto;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,138,0,.18),rgba(255,95,109,.1) 50%,transparent 70%);
+  pointer-events:none;
+}
+.p-head{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.p-title{font-size:15px;font-weight:700;margin:0}
+.p-sub{font-size:11.5px;color:var(--ink2);margin:2px 0 0}
+.play-btn{
+  border:0;width:44px;height:44px;border-radius:999px;cursor:pointer;flex-shrink:0;
+  background:radial-gradient(120% 100% at 30% -10%,rgba(255,255,255,.55),transparent 55%),var(--hot);
+  color:#fff;display:grid;place-items:center;font-size:16px;
+  box-shadow:inset 0 2px 1px rgba(255,255,255,.55),0 10px 20px -8px color-mix(in srgb,var(--hot) 80%,transparent);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1);
+}
+.play-btn:hover{transform:scale(1.06)}
+.play-btn:active{transform:scale(.92,.88)}
+canvas#viz{width:100%;height:84px;flex-shrink:0;border-radius:14px;background:var(--surf2);display:block}
+.prog-row{display:flex;align-items:center;gap:8px;font:500 11px/1 var(--mono);color:var(--ink3)}
+.bar{flex:1;height:7px;background:var(--surf2);border-radius:999px;overflow:hidden;cursor:pointer;position:relative}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--coral),var(--orange),var(--gold))}
+.box{
+  background:var(--surf2);border:1px solid var(--line);border-radius:14px;padding:9px 11px;
+  font-size:12px;color:var(--ink2);line-height:1.55;position:relative;z-index:1;
+}
+.box b{display:block;font-size:11px;color:var(--ink3);letter-spacing:.04em;margin-bottom:3px;text-transform:uppercase}
+@media(max-width:680px){
+  html,body{overflow:auto}
+  .stage{grid-template-columns:1fr;flex:none}
+  .list{grid-template-columns:1fr;overflow:visible}
+}
+</style>
+</head>
+<body data-back="bar">
+<div class="top">
+  <div class="title-grp">
+    <svg class="ic" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect x="3" y="10" width="4" height="8" rx="2" fill="rgba(255,138,0,.28)" stroke="#e8453c" stroke-width="1.8"/>
+      <rect x="12" y="4" width="4" height="20" rx="2" fill="rgba(255,194,58,.32)" stroke="#ff8a00" stroke-width="1.8"/>
+      <rect x="21" y="8" width="4" height="12" rx="2" fill="rgba(255,95,109,.25)" stroke="#e8453c" stroke-width="1.8"/>
+    </svg>
+    <div>
+      <h1>2026 语音与音色设计实验室</h1>
+      <small>本地实录样本 · 点击任意音色试听并查看文本设计提示词</small>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-cat="design" type="button">Qwen3-TTS 音色设计 (6)</button>
+    <button class="tab" data-cat="engines" type="button">多引擎横向对比 (6)</button>
+    <button class="tab" data-cat="jarvis" type="button">原声 vs JARVIS 管线 (4)</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="list" id="list"></div>
+  <div class="player">
+    <div class="p-head">
+      <div>
+        <h2 class="p-title" id="pTitle">—</h2>
+        <p class="p-sub" id="pSub">—</p>
+      </div>
+      <button class="play-btn" id="playBtn" type="button" aria-label="播放或暂停">▶</button>
+    </div>
+    <canvas id="viz" width="420" height="78"></canvas>
+    <div class="prog-row">
+      <span id="tCur">0:00</span>
+      <div class="bar" id="progBar"><i id="progFill"></i></div>
+      <span id="tDur">0:00</span>
+    </div>
+    <div class="box"><b>音色提示词 / 技术说明</b><span id="pPrompt">—</span></div>
+    <div class="box"><b>试听台词</b><span id="pLine">—</span></div>
+  </div>
+</div>
+
+<audio id="aud" preload="metadata"></audio>
+<script>
+(function(){
+  function syncTheme(){
+    var t = null;
+    try { if(window.parent && window.parent !== window) t = window.parent.document.documentElement.getAttribute('data-theme'); } catch(e){}
+    if(!t) try { t = localStorage.getItem('theme'); } catch(e){}
+    if(!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if(document.documentElement.getAttribute('data-theme') !== t){
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  }
+  syncTheme();
+  try {
+    if(window.parent && window.parent !== window){
+      new MutationObserver(syncTheme).observe(window.parent.document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+    }
+  } catch(e){}
+  addEventListener('storage', syncTheme);
+
+  const JARVIS_LINE = '“先生，所有系统运行正常。外部温度二十三度，空气质量良好。今天的日程已经为您准备好了，需要我现在为您播报吗？”';
+  const DATA = {
+    design: [
+      { id:'vd_a', name:'A · 沉稳管家', tag:'Qwen3-1.7B', file:'audio/vd_a_butler.mp3',
+        sub:'VoiceDesign 文本直出 · 温润低沉',
+        prompt:'成熟稳重的中年男声，地道标准的普通话，没有任何外国口音。音色低沉温润、略带磁性，语调平稳克制，语速适中，吐字清晰利落，带一丝不动声色的幽默感。',
+        line: JARVIS_LINE },
+      { id:'vd_b', name:'B · 金属质感', tag:'Qwen3-1.7B', file:'audio/vd_b_metallic.mp3',
+        sub:'VoiceDesign 文本直出 · 清亮克制',
+        prompt:'三十多岁的男性人工智能助手，地道标准普通话，音色清亮干净，略带一点电子合成的金属质感，语气礼貌从容，句尾平稳收住。',
+        line: JARVIS_LINE },
+      { id:'vd_c', name:'C · 英伦绅士', tag:'Qwen3-1.7B', file:'audio/vd_c_gentleman.mp3',
+        sub:'VoiceDesign 文本直出 · 醇厚从容',
+        prompt:'绅士气质的成熟男声，醇厚低沉，语速从容，措辞优雅，像私人管家向主人汇报工作，冷静、精确，偶有含蓄幽默。',
+        line: JARVIS_LINE },
+      { id:'vd_d', name:'D · 理性中控', tag:'Qwen3-1.7B', file:'audio/vd_d_console.mp3',
+        sub:'VoiceDesign 文本直出 · 科幻冷静',
+        prompt:'低沉平静的男中音，音色纯净有质感，像科幻电影里的智能中控系统，语气温和但非常理性，几乎没有情绪起伏，节奏均匀。',
+        line: JARVIS_LINE },
+      { id:'vd_e', name:'E · 年轻助理', tag:'Qwen3-1.7B', file:'audio/vd_e_assistant.mp3',
+        sub:'VoiceDesign 文本直出 · 亲和轻快',
+        prompt:'二十八岁左右的男声，声音清澈温和有亲和力，语气轻松自信，语速略快，偶尔带一点俏皮的调侃。',
+        line: JARVIS_LINE },
+      { id:'vd_f', name:'F · 电台磁性', tag:'Qwen3-1.7B', file:'audio/vd_f_radio.mp3',
+        sub:'VoiceDesign 文本直出 · 深夜共鸣',
+        prompt:'低沉磁性的成熟男声，像深夜电台主播，气息沉稳，声音靠前且有胸腔共鸣，语速偏慢，语气克制而温暖。',
+        line: JARVIS_LINE }
+    ],
+    engines: [
+      { id:'e_qwen', name:'Qwen3-TTS 0.6B', tag:'开源自研管线', file:'audio/eng_qwen3.mp3',
+        sub:'负责双引擎工作台里的“造音色”与基座推理',
+        prompt:'2026 年成为主力基座之一：支持指令控音色与流式合成，既可用于定妆样本生成，也能直接接入有声书管线。',
+        line:'中文合成实测样本（本地 RTX GPU 推理）' },
+      { id:'e_kokoro', name:'Kokoro v1.1', tag:'轻量高速', file:'audio/eng_kokoro.mp3',
+        sub:'82M 参数级别轻量 TTS，CUDA 极速推理',
+        prompt:'极低显存与延迟，适合实时播报与轻量提示音；英文极强，中文已可用于快速原型。',
+        line:'中文合成实测样本（Kokoro v1.1 CUDA）' },
+      { id:'e_matcha', name:'Matcha-TTS (Baker)', tag:'Flow Matching', file:'audio/eng_matcha.mp3',
+        sub:'基于标贝女声数据集的 Flow-Matching 模型',
+        prompt:'吐字干净稳定、推理快，是早期验证轻量级流式合成时的对比基线。',
+        line:'中文合成实测样本（Matcha-ZH Baker）' },
+      { id:'e_melo', name:'MeloTTS 中英混', tag:'低延迟基线', file:'audio/eng_melo.mp3',
+        sub:'经典低资源中英混读模型',
+        prompt:'在 CPU/低显存设备上也能跑通，适合对照新一代大参数零样本模型的自然度跃迁。',
+        line:'中文合成实测样本（MeloTTS ZH-EN）' },
+      { id:'e_gsv', name:'GPT-SoVITS v2ProPlus', tag:'声纹克隆', file:'audio/eng_gsv.mp3',
+        sub:'3 月实测的四套主力 TTS 之一',
+        prompt:'参考音频克隆还原度高，在长篇有声小说角色化测试中表现扎实。',
+        line:'中文管家语料克隆对比样本' },
+      { id:'e_zip', name:'ZipVoice (8-step)', tag:'快速扩散', file:'audio/eng_zipvoice.mp3',
+        sub:'8 步采样平衡音质与推理吞吐',
+        prompt:'用来评估少步数扩散方案在长书批量合成场景下的性价比。',
+        line:'中文管家语料 ZipVoice 8-step 实测样本' }
+    ],
+    jarvis: [
+      { id:'j_zh_c', name:'中文 · 云健原声', tag:'Clean 干声', file:'audio/dsp_zh_clean.mp3',
+        sub:'未经声学滤镜处理的原始语音输出',
+        prompt:'对照基线：未加带通滤波、微调制与空间混响的原始合成音轨。',
+        line:'点击切换右侧「JARVIS 滤镜版」直观对比质感差异。' },
+      { id:'j_zh_j', name:'中文 · JARVIS 滤镜版', tag:'DSP 处理后', file:'audio/dsp_zh_jarvis.mp3',
+        sub:'同一段干声经过定制声学链后的 AI 管家质感',
+        prompt:'模拟科幻中控的微金属质感与近场空间感，不破坏清晰度与自然韵律。',
+        line:'同一段云健中文语音经 JARVIS 声学管线处理。' },
+      { id:'j_en_c', name:'英文 · Daniel 原声', tag:'Clean 干声', file:'audio/dsp_en_clean.mp3',
+        sub:'英式男声原始干声（Kokoro bm_daniel）',
+        prompt:'天然英伦腔基线，适合测试双语管家管线的音色一致性。',
+        line:'English JARVIS diagnostic sample (Clean dry signal).' },
+      { id:'j_en_j', name:'英文 · JARVIS 滤镜版', tag:'DSP 处理后', file:'audio/dsp_en_jarvis.mp3',
+        sub:'英式男声 + JARVIS 声学链',
+        prompt:'叠加轻度带通、微谐波与极短脉冲反射，呈现贴耳的全息助手氛围。',
+        line:'English JARVIS diagnostic sample (Processed chain).' }
+    ]
+  };
+
+  let cat = 'design', cur = DATA.design[0];
+  let ac = null, analyser = null, srcNode = null, freqData = null;
+  const aud = document.getElementById('aud');
+  const listEl = document.getElementById('list');
+  const playBtn = document.getElementById('playBtn');
+  const viz = document.getElementById('viz');
+  const ctx = viz.getContext('2d');
+  const bars = new Float32Array(32).fill(0.08);
+  let vizCssW = 420, vizCssH = 84;
+  function resizeViz(){
+    const r = viz.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    vizCssW = Math.max(120, Math.round(r.width));
+    vizCssH = Math.max(60, Math.round(r.height));
+    viz.width = Math.round(vizCssW * dpr);
+    viz.height = Math.round(vizCssH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeViz();
+  if('ResizeObserver' in window) new ResizeObserver(resizeViz).observe(viz);
+  else addEventListener('resize', resizeViz);
+
+  function fmt(s){
+    if(!isFinite(s) || s < 0) return '0:00';
+    const m = Math.floor(s/60), r = Math.floor(s%60);
+    return m + ':' + (r<10?'0':'') + r;
+  }
+
+  function ensureAudioGraph(){
+    if(ac) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    ac = new AC();
+    analyser = ac.createAnalyser();
+    analyser.fftSize = 128;
+    analyser.smoothingTimeConstant = 0.8;
+    srcNode = ac.createMediaElementSource(aud);
+    srcNode.connect(analyser);
+    analyser.connect(ac.destination);
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+  }
+
+  function renderList(){
+    listEl.innerHTML = DATA[cat].map(item => `
+      <button class="item${item.id===cur.id?' on':''}" type="button" data-id="${item.id}">
+        <div class="row"><span class="name">${item.name}</span><span class="badge">${item.tag}</span></div>
+        <div class="desc">${item.sub}</div>
+      </button>`).join('');
+  }
+
+  function selectItem(item, autoplay){
+    cur = item;
+    document.getElementById('pTitle').textContent = item.name;
+    document.getElementById('pSub').textContent = item.sub;
+    document.getElementById('pPrompt').textContent = item.prompt;
+    document.getElementById('pLine').textContent = item.line;
+    aud.src = item.file;
+    document.getElementById('progFill').style.width = '0%';
+    document.getElementById('tCur').textContent = '0:00';
+    document.getElementById('tDur').textContent = '0:00';
+    renderList();
+    if(autoplay){
+      ensureAudioGraph();
+      if(ac && ac.state === 'suspended') ac.resume();
+      aud.play().catch(()=>{});
+    }
+  }
+
+  document.getElementById('tabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if(!b) return;
+    cat = b.dataset.cat;
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+    selectItem(DATA[cat][0], false);
+  });
+
+  listEl.addEventListener('click', e => {
+    const btn = e.target.closest('.item');
+    if(!btn) return;
+    const item = DATA[cat].find(x => x.id === btn.dataset.id);
+    if(!item) return;
+    if(item.id === cur.id && !aud.paused){ aud.pause(); return; }
+    selectItem(item, true);
+  });
+
+  playBtn.addEventListener('click', () => {
+    ensureAudioGraph();
+    if(ac && ac.state === 'suspended') ac.resume();
+    if(aud.paused) aud.play().catch(()=>{}); else aud.pause();
+  });
+
+  aud.addEventListener('play', () => playBtn.textContent = '❚❚');
+  aud.addEventListener('pause', () => playBtn.textContent = '▶');
+  aud.addEventListener('ended', () => playBtn.textContent = '▶');
+  aud.addEventListener('loadedmetadata', () => document.getElementById('tDur').textContent = fmt(aud.duration));
+  aud.addEventListener('timeupdate', () => {
+    document.getElementById('tCur').textContent = fmt(aud.currentTime);
+    if(aud.duration) document.getElementById('progFill').style.width = (aud.currentTime / aud.duration * 100) + '%';
+  });
+
+  document.getElementById('progBar').addEventListener('click', e => {
+    if(!aud.duration) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    aud.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * aud.duration;
+  });
+
+  function draw(t){
+    const w = vizCssW, h = vizCssH;
+    ctx.clearRect(0, 0, w, h);
+    const active = !aud.paused;
+    if(active && analyser && freqData) analyser.getByteFrequencyData(freqData);
+    const n = bars.length, bw = (w - 28) / n;
+    for(let i=0;i<n;i++){
+      let target = 0.08 + 0.05 * Math.sin(t * 0.002 + i * 0.45);
+      if(active && freqData){
+        target = Math.max(0.1, freqData[i + 1] / 255);
+      } else if(active){
+        target = 0.25 + 0.55 * Math.abs(Math.sin(t * 0.006 + i * 0.5));
+      }
+      bars[i] += (target - bars[i]) * 0.22;
+      const bh = Math.max(6, bars[i] * (h - 16));
+      const x = 14 + i * bw + 2, y = (h - bh) / 2;
+      const g = ctx.createLinearGradient(0, y, 0, y + bh);
+      g.addColorStop(0, '#ff5f6d');
+      g.addColorStop(0.55, '#ff8a00');
+      g.addColorStop(1, '#ffc23a');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(x, y, Math.max(3, bw - 4), bh, 4);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  selectItem(DATA.design[0], false);
+  requestAnimationFrame(draw);
+})();
+</script>
+<script src="/yr2026/embed-back.js"></script>
+</body>
+</html>

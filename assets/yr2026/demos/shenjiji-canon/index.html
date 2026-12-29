@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>《神寂纪》世界观正典与文风实验室</title>
+<style>
+:root{
+  --bg:#fff1e4; --surf:#fffaf4; --surf2:#ffe4cf; --line:#f2d2b8;
+  --ink:#2a1a12; --ink2:#77584a; --ink3:#9c7b6a;
+  --coral:#ff5f6d; --orange:#ff8a00; --gold:#ffc23a; --seal:#c84b1a;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#1c1410; --surf:#271c16; --surf2:#34251d; --line:#4a3428;
+  --ink:#fff1e6; --ink2:#d8bba8; --ink3:#a68a7a; --seal:#ff9f43;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 13.5px/1.6 var(--sans)}
+body{display:flex;flex-direction:column;padding:14px 16px;gap:11px;overflow:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.title{display:flex;align-items:center;gap:10px}
+.seal{
+  width:30px;height:30px;border-radius:8px;border:1.8px solid var(--seal);color:var(--seal);
+  display:grid;place-items:center;font:700 13px/1 serif;background:color-mix(in srgb,var(--seal) 10%,transparent);
+}
+.title h1{margin:0;font-size:15.5px;font-weight:700}
+.title small{display:block;font-size:11.5px;color:var(--ink2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{
+  border:1px solid var(--line);background:var(--surf);color:var(--ink2);
+  font:600 12px/1 var(--sans);padding:7px 12px;border-radius:999px;cursor:pointer;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s;
+}
+.tab:hover{transform:translateY(-1px);color:var(--ink)}
+.tab.on{background:linear-gradient(135deg,var(--coral),var(--orange));color:#fff;border-color:transparent}
+.panel{display:none;flex:1;min-height:0;overflow:auto}
+.panel.on{display:block}
+.quote{
+  background:var(--surf);border-left:3px solid var(--orange);border-radius:0 14px 14px 0;
+  padding:10px 14px;margin-bottom:10px;font-size:13px;color:var(--ink2);
+}
+.quote b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+.card{
+  background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:11px 13px;
+  transition:transform .2s,border-color .2s;
+}
+.card:hover{transform:translateY(-2px);border-color:var(--orange)}
+.card h3{margin:0 0 4px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card .tag{font:600 10.5px/1 var(--mono);padding:3px 7px;border-radius:999px;background:var(--surf2);color:var(--seal)}
+.card p{margin:0;font-size:12.5px;color:var(--ink2)}
+.card .conseq{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink)}
+.si-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.si-btn{
+  border:1px solid var(--line);background:var(--surf);color:var(--ink2);font:600 12px/1 var(--sans);
+  padding:6px 12px;border-radius:12px;cursor:pointer;
+}
+.si-btn.on{background:var(--surf2);border-color:var(--orange);color:var(--ink)}
+.si-info{
+  background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:10px 13px;margin-bottom:10px;
+  font-size:12.5px;color:var(--ink2);
+}
+.si-info b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--surf);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surf2);color:var(--ink2);font-size:11.5px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.m{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:9px 11px}
+.m span{display:block;font-size:11px;color:var(--ink3)}
+.m b{font-size:15px;color:var(--seal);font-family:var(--mono)}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diff .card h3 span{font-size:11px;padding:2px 7px;border-radius:999px}
+.bad{background:color-mix(in srgb,var(--coral) 16%,var(--surf2));color:var(--coral)}
+.good{background:color-mix(in srgb,#14b8a6 16%,var(--surf2));color:#0d9488}
+[data-theme="dark"] .good{color:#5eead4}
+@media(max-width:620px){.metrics{grid-template-columns:repeat(2,1fr)}.diff{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-back="bar">
+<div class="top">
+  <div class="title">
+    <div class="seal" aria-hidden="true">寂</div>
+    <div>
+      <h1>《神寂纪》世界观正典与文风手册</h1>
+      <small>后神战时代中国神话 · 2026-10-12 建档并接入小说流水线</small>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-p="laws" type="button">五条铁律</button>
+    <button class="tab" data-p="pathways" type="button">六司九品</button>
+    <button class="tab" data-p="style" type="button">文风规范</button>
+    <button class="tab" data-p="voices" type="button">人物声音表</button>
+  </div>
+</div>
+
+<section class="panel on" id="p-laws">
+  <div class="quote"><b>一句话设定：</b>神战之后，诸神退入“不可见之处”，天地被重新隔断，而凡人发现——<b>神位还在那里，空的。</b>中国的神不是强大的个体，而是有编制的官员；超凡者不是在“变强”，而是在<b>“入职”</b>。</div>
+  <div class="grid">
+    <div class="card"><h3>一 · 神位守恒 <span class="tag">经济基础</span></h3><p>天地间的神位总量固定。神战打碎了许多神位，但碎片像碎掉的印章——拼得起来，带着裂痕。</p><div class="conseq">推论：神位是可以继承、抢夺与伪造的遗产。</div></div>
+    <div class="card"><h3>二 · 不可见之处 <span class="tag">孤独底色</span></h3><p>诸神以最后的力量完成第二次“绝地天通”，主动撤离。他们不是死了，是不在了。</p><div class="conseq">推论：庙还在，香火还在，神像还睁着眼，但里面没人在听。</div></div>
+    <div class="card"><h3>三 · 职能即本质 <span class="tag">中式扮演法</span></h3><p>神之所以是神，是因为正在履行职能。停止履行，神性流失、人格溃散。</p><div class="conseq">推论：修行不是打坐，而是“当值”——像演员不能卸妆。</div></div>
+    <div class="card"><h3>四 · 香火有价 <span class="tag">注意力燃料</span></h3><p>香火不是抽象信仰，而是“被指认”。恐惧的香火与爱戴的香火质地不同，混烧会出事。</p><div class="conseq">推论：香火可被伪造、劫夺，凭空撑起一个空神位。</div></div>
+    <div class="card"><h3>五 · 名即枷锁 <span class="tag">公文战</span></h3><p>知道真名就能按流程调动它；天庭敕封文书即使天庭不在了，依然是不可违抗的命令。</p><div class="conseq">推论：最危险的不是神兵，而是一份没人签发的空白敕封。</div></div>
+  </div>
+</section>
+
+<section class="panel" id="p-pathways">
+  <div class="si-bar" id="siBar"></div>
+  <div class="si-info" id="siInfo"></div>
+  <table><thead><tr><th>品阶</th><th>称号</th><th>核心权能</th><th>当值内容</th><th>失控征兆</th></tr></thead><tbody id="siBody"></tbody></table>
+</section>
+
+<section class="panel" id="p-style">
+  <div class="quote"><b>语域碰撞：</b>用顺滑好读的白话流水，写一套冷冰冰的天庭公文；让<b>典籍敕令、玺印格式</b>挨着<b>衙门闲话、杂役抱怨</b>，恐怖从“太正常了”里渗出来。</div>
+  <div class="metrics">
+    <div class="m"><span>单章字数</span><b>1900–2300</b></div>
+    <div class="m"><span>段落均长</span><b>28–40 字</b></div>
+    <div class="m"><span>最长段上限</span><b>≤ 90 字</b></div>
+    <div class="m"><span>含对白段落</span><b>30%–50%</b></div>
+  </div>
+  <div class="diff">
+    <div class="card">
+      <h3>第 1 章初稿病症 <span class="bad">待修</span></h3>
+      <p>• 开场 600 字塞入鲸油灯、七层、473 份、月俸等过高密度设定。<br>• 段落长达 180–200 字，解释多于动作。<br>• 全章仅 2 处对话，像历史散文而非连载节奏。</p>
+    </div>
+    <div class="card">
+      <h3>16-文风规范终稿标准 <span class="good">验收项</span></h3>
+      <p>• 一段只装一个节拍，短段只用来“扎针”，不铺路。<br>• 设定从人物闲话与推诿里漏出，对白后绝不解释。<br>• 越可怕的公文实物落差，语气越平——正文禁用加粗金句。</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="p-voices">
+  <div class="grid">
+    <div class="card"><h3>陈衡 <span class="tag">主角·抄录小吏</span></h3><p>话少短句，先说程序再说事，紧张时反复引规章给自己壮胆。</p><div class="conseq">口头禅：“按规定……”“补一笔就是”｜忌抒情放狠话</div></div>
+    <div class="card"><h3>周慎 <span class="tag">档案库主管·八品</span></h3><p>官腔滴水不漏，句句留后路；可怕之处在于他真心守规矩。</p><div class="conseq">口头禅：“照章办”“这个……得登记”｜忌发火</div></div>
+    <div class="card"><h3>卫青萝 <span class="tag">同事·同谋</span></h3><p>轻快随口，像什么都不在乎，偶尔冷不丁一句直戳底线的实话。</p><div class="conseq">口头禅：岔开话题、“抄你的吧”｜忌暧昧</div></div>
+    <div class="card"><h3>顾云程 <span class="tag">钦天监正·71 岁</span></h3><p>慢、文、引经据典，语气温和到让人发冷，说话爱从“当年”起头。</p><div class="conseq">特点：卷一终局前绝不失态</div></div>
+    <div class="card"><h3>老周 <span class="tag">卸妆师·56 岁</span></h3><p>几乎不说话，一开口就是钓鱼和天气，从不安慰也不讲道理。</p><div class="conseq">口头禅：“鱼不咬钩，坐着就是了”</div></div>
+    <div class="card"><h3>三娘 <span class="tag">行会会首</span></h3><p>生意腔、算细账、客气得很，但句句都在给你标市价。</p><div class="conseq">口头禅：“市价”“谁能签字”｜全书只说一次真心话</div></div>
+  </div>
+</section>
+
+<script>
+(function(){
+  function syncTheme(){
+    var t = null;
+    try { if(window.parent && window.parent !== window) t = window.parent.document.documentElement.getAttribute('data-theme'); } catch(e){}
+    if(!t) try { t = localStorage.getItem('theme'); } catch(e){}
+    if(!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if(document.documentElement.getAttribute('data-theme') !== t){
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  }
+  syncTheme();
+  try {
+    if(window.parent && window.parent !== window){
+      new MutationObserver(syncTheme).observe(window.parent.document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+    }
+  } catch(e){}
+  addEventListener('storage', syncTheme);
+
+  const SI = [
+    { k:'雷司', meta:'权能：天罚、驱邪、生机、气象 ｜ 代价：怒气逐渐变成物理现象，高阶动怒时头顶会真的聚云。',
+      rows:[
+        ['九品','雷奴','感知阴邪、指掌预警','雷雨天巡山标记不祥','雨天不由自主发抖'],
+        ['七品','催云使','招云聚雨、风讯','按节气行雨不得多寡','情绪直接影响天气'],
+        ['五品','五方雷王','掌一方雷权，定当诛','审判并执行天罚','判定标准愈发严苛'],
+        ['三品','雷声普化','总司五雷、赏善罚恶','成为“雷”本身','人格稀薄，只剩公正'],
+        ['一品','（空缺）','雷之本质','——','神战中被彻底打碎']
+      ]},
+    { k:'斗司', meta:'权能：星辰、命数、记录、寿数 ｜ 代价：无法关闭这双眼睛，走在街上会同时看见他人的过去与三种死法。',
+      rows:[
+        ['九品','观星生','夜视、记数、辨真伪','每夜记录星象一字不差','强迫性数台阶、数呼吸'],
+        ['七品','度厄星君','转移小灾、化解一劫','为求告者度一次厄','灾厄转移到自己身上'],
+        ['五品','北斗七星君','掌落死上生之权','执行生死簿修改','分不清“记录”与“事实”'],
+        ['三品','紫微','天经地纬、星辰雷电','统御众星神','几乎不再有个人意愿'],
+        ['二品','斗姆元君','众星之母（主动空置）','与星图合一','神战前已因无法干预而退位']
+      ]},
+    { k:'冥司', meta:'权能：生死、勾摄、审判、超度 ｜ 代价：职能是送人走，所以你越称职，越会忘记自己是谁。',
+      rows:[
+        ['九品','守尸人','见鬼、辨尸、不畏阴气','为无主死者守夜','开始记不住自己名字'],
+        ['七品','无常','勾摄、缉拿恶鬼','追捕逃脱凶魂','说话变得简短无情绪'],
+        ['五品','判官','有限裁决生死祸福','审案、批注生死簿','无法理解“法外开恩”'],
+        ['四品','十殿阎王','统管一殿亡魂','主持全部审判','有些阎王已死三百年仍在判案'],
+        ['一品','太乙救苦','应化十方、救度一切','留于人间度人','主动空置，未退入不可见之处']
+      ]},
+    { k:'山水司', meta:'权能：山川、水脉、地气、镇压 ｜ 代价：职能是成为地貌，高阶者一睡数年，醒来时身上河道已改道。',
+      rows:[
+        ['九品','看山人','辨地势、寻龙脉','巡山标记异常','皮肤粗糙出现石纹'],
+        ['八品','土地','掌一村一里之土','管一方土地琐事','极度恋家不愿远行'],
+        ['六品','河伯 / 水府令','掌一段水域与汛期','管汛期与鱼汛','体温变低、少出汗'],
+        ['四品','五岳五帝','掌一岳、兼管生死贵贱','主持一岳运转','一睡可能数年'],
+        ['二品','后土','山岳社稷、节制劫运','——','与大地难以区分']
+      ]},
+    { k:'兵司', meta:'权能：护法、征战、镇守、斩杀 ｜ 代价：失去“不打”的能力，通称“不肯放下刀的人”。',
+      rows:[
+        ['九品','道兵','不畏痛、能战之手','守一处山门七日','好斗、无法拒绝挑战'],
+        ['六品','地煞 / 灵官','辨识真伪、护镇一方','守护一处要地','能看穿一切谎言，包括善意的'],
+        ['五品','四大元帅','统领一军征战一方','指挥真正的战争','战争结束后仍无法停下'],
+        ['三品','真武','荡魔天尊、镇压邪祟','坐镇北方永不出关','人格完全军令化'],
+        ['二品','勾陈','掌三才兵革','——','——']
+      ]},
+    { k:'监司', meta:'权能：生育庇护、户籍监察、记录功过 ｜ 隐藏设定：二品南极长生同时为雷部法源，空神位是一张牵一发动全身的网。',
+      rows:[
+        ['九品','司录','记录功过、辨善恶','记辖境一日功过','强迫性记录，见什么记什么'],
+        ['八品','功曹','上报、传讯、小庇护','持续上报（尽管无人接收）','无法停止整理归档'],
+        ['六品','城隍','掌一城活人户籍与死人名册','治理阴阳两界情报','开始干涉活人的事'],
+        ['四品','监生大神','掌生死簿之“生”侧','维持人口平衡','把活生生的人看成数字'],
+        ['二品','南极长生','四时气候运化、雷部法源','——','连接监司与雷司的隐藏节点']
+      ]}
+  ];
+
+  const siBar = document.getElementById('siBar');
+  function showSi(idx){
+    const s = SI[idx];
+    siBar.innerHTML = SI.map((x,i) => `<button class="si-btn${i===idx?' on':''}" data-i="${i}" type="button">${x.k}</button>`).join('');
+    document.getElementById('siInfo').innerHTML = `<b>${s.k}</b> · ${s.meta}`;
+    document.getElementById('siBody').innerHTML = s.rows.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+  }
+  siBar.addEventListener('click', e => {
+    const b = e.target.closest('.si-btn');
+    if(b) showSi(+b.dataset.i);
+  });
+  document.getElementById('tabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab');
+    if(!b) return;
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.p));
+  });
+  showSi(0);
+})();
+</script>
+<script src="/yr2026/embed-back.js"></script>
+</body>
+</html>

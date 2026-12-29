@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d2821" />
+  <meta name="description" content="听雨园——一座可以走进去的苏式庭园。粉墙黛瓦、月洞门、水榭、太湖石与竹影，在柔光里慢慢展开。" />
+  <title>听雨园 · 苏州庭园</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='6' fill='%23973c2f'/%3E%3Ctext x='32' y='41' font-size='28' text-anchor='middle' fill='%23f4eedf' font-family='serif'%3E雨%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body data-time="dawn" data-scene="garden" data-back-pos="tc">
+  <main id="stage" aria-label="听雨园三维庭园场景"></main>
+
+  <div class="atmosphere-grain" aria-hidden="true"></div>
+  <div class="atmosphere-vignette" aria-hidden="true"></div>
+
+  <section id="intro" class="intro" aria-label="听雨园序">
+    <div class="intro-wash" aria-hidden="true"></div>
+    <div class="intro-frame" aria-hidden="true"></div>
+
+    <div class="intro-copy-wrap">
+      <p class="intro-kicker"><span class="kicker-rule"></span>SUZHOU · GARDEN</p>
+      <div class="intro-title-row">
+        <h1 class="intro-title">
+          <span style="--i:0">听</span><span style="--i:1">雨</span><span style="--i:2">园</span>
+        </h1>
+        <span class="intro-seal" aria-hidden="true">听<br />雨</span>
+      </div>
+      <p class="intro-sub">一庭之内 · 自有丘壑</p>
+      <p class="intro-note">粉墙为纸，竹影为画。<br />引一池秋水，纳半亩清凉。</p>
+
+      <button id="enter" class="enter" type="button" disabled>
+        <span class="enter-text">造园中</span>
+        <span class="enter-arrow" aria-hidden="true"></span>
+        <span class="enter-progress"><i id="enterBar"></i></span>
+      </button>
+    </div>
+
+    <div class="intro-aside">
+      <p class="intro-vertical">隔院闻香<br />推门见月</p>
+      <span class="intro-aside-line"></span>
+      <span class="intro-aside-meta">网师园 · 意临</span>
+    </div>
+
+    <div class="intro-foot">
+      <span>中国 · 苏州</span>
+      <span class="intro-foot-center">寻一处安静，与光阴对坐</span>
+      <span>31°18′N · 120°37′E</span>
+    </div>
+  </section>
+
+  <header id="uiHeader" class="site-head ui-hidden">
+    <div class="brand">
+      <span class="brand-seal" aria-hidden="true">听<br />雨</span>
+      <span class="brand-words">
+        <b>听雨园</b>
+        <small>TINGYU GARDEN</small>
+      </span>
+    </div>
+
+    <div class="head-controls">
+      <button id="courtBack" class="court-back" type="button" aria-label="返回外园">
+        <svg viewBox="0 0 18 12" aria-hidden="true"><path d="M7 1L2 6l5 5M2 6h13" /></svg>
+        <span>返园</span>
+      </button>
+      <span class="control-rule court-back-rule" aria-hidden="true"></span>
+      <div class="time-control" role="group" aria-label="切换园中时辰">
+        <span class="time-caption">时辰</span>
+        <button class="time-btn is-active" type="button" data-time="dawn" aria-pressed="true">晨</button>
+        <button class="time-btn" type="button" data-time="dusk" aria-pressed="false">暮</button>
+        <button class="time-btn" type="button" data-time="night" aria-pressed="false">夜</button>
+      </div>
+      <span class="control-rule" aria-hidden="true"></span>
+      <button id="windBtn" class="sound-btn" type="button" aria-label="切换风势" aria-pressed="false">
+        <span id="windText">微风</span>
+      </button>
+      <span class="control-rule" aria-hidden="true"></span>
+      <button id="soundBtn" class="sound-btn" type="button" aria-label="开启环境音" aria-pressed="false">
+        <span class="sound-glyph" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="soundText">静</span>
+      </button>
+    </div>
+  </header>
+
+  <aside id="poem" class="poem ui-hidden" aria-live="polite">
+    <span id="poemKind" class="poem-kind">园记</span>
+    <div class="poem-lines">
+      <p id="poemLineA">风来疏竹</p>
+      <p id="poemLineB">风过而竹不留声</p>
+    </div>
+    <cite id="poemSource">《菜根谭》</cite>
+  </aside>
+
+  <div id="hint" class="hint ui-hidden">
+    <span class="hint-mouse" aria-hidden="true"><i></i></span>
+    <span>拖动环顾</span>
+    <em>·</em>
+    <span>轻点池面引锦鲤</span>
+    <em>·</em>
+    <span>点击光点访景</span>
+  </div>
+
+  <div id="sceneMeta" class="scene-meta ui-hidden">
+    <span class="scene-meta-line" aria-hidden="true"></span>
+    <span id="sceneMetaText">一池三山 · 半亩方塘</span>
+    <button id="fullscreenBtn" class="icon-btn" type="button" aria-label="全屏">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
+    </button>
+  </div>
+
+  <div id="hotspots" class="hotspots" aria-label="园中景点"></div>
+
+  <aside class="court-mark" aria-hidden="true">
+    <span class="court-mark-index">内园</span>
+    <span class="court-mark-line"></span>
+    <b>竹里馆</b>
+    <small>INNER COURT</small>
+  </aside>
+
+  <aside id="card" class="site-card" aria-hidden="true" aria-labelledby="cardTitle">
+    <button id="cardClose" class="card-close" type="button" aria-label="关闭景点介绍">
+      <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15" /></svg>
+    </button>
+    <div class="card-top">
+      <span id="cardIndex" class="card-index">壹</span>
+      <span id="cardKind" class="card-kind">园中五景</span>
+    </div>
+    <p id="cardEn" class="card-en">MOON GATE</p>
+    <h2 id="cardTitle">月洞门</h2>
+    <span class="card-rule" aria-hidden="true"></span>
+    <p id="cardDesc" class="card-desc"></p>
+    <blockquote id="cardQuote" class="card-quote"></blockquote>
+    <button id="gateCta" class="card-cta" type="button" hidden>
+      <span class="card-cta-main">入院一游</span>
+      <span class="card-cta-sub">别有洞天 · 竹里馆</span>
+      <span class="card-cta-arrow" aria-hidden="true"></span>
+    </button>
+    <div class="card-foot">
+      <span>听雨园 · 手记</span>
+      <span id="cardCoord">31°18′N</span>
+    </div>
+  </aside>
+
+  <div id="sceneVeil" class="scene-veil" aria-hidden="true">
+    <div class="veil-inner">
+      <span class="veil-kicker">TINGYU GARDEN</span>
+      <p id="veilTitle" class="veil-title">别有洞天</p>
+      <span class="veil-rule"></span>
+      <p id="veilSub" class="veil-sub">竹里馆 · 内园</p>
+      <span class="veil-seal" aria-hidden="true">游<br />园</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="fallback" class="fallback" hidden>
+    <div class="fallback-inner">
+      <span class="brand-seal">听<br />雨</span>
+      <h2>此园需一方 WebGL 天地</h2>
+      <p>请使用支持 WebGL 2 的现代浏览器，并开启硬件加速后再来游园。</p>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+  <script src="/yr2026/embed-back.js"></script>
+</body>
+</html>
