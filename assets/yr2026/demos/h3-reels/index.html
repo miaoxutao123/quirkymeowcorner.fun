@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>H3 视频生成复盘放映室</title>
+<link rel="stylesheet" href="/yr2026/player.css">
+<style>
+:root{
+  --bg:#fff1e4; --surf:#fffaf4; --surf2:#ffe4cf; --line:#f2d2b8;
+  --ink:#2a1a12; --ink2:#77584a; --ink3:#9c7b6a;
+  --coral:#ff5f6d; --orange:#ff8a00; --gold:#ffc23a;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#1c1410; --surf:#271c16; --surf2:#34251d; --line:#4a3428;
+  --ink:#fff1e6; --ink2:#d8bba8; --ink3:#a68a7a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--ink);font:400 14px/1.6 var(--sans);overflow:hidden}
+body{display:flex;flex-direction:column;padding:14px 16px;gap:12px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;flex-shrink:0}
+.head h1{margin:0;font-size:15px;font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{
+  border:1px solid var(--line);background:var(--surf);color:var(--ink2);
+  font:600 12px/1 var(--sans);padding:8px 13px;border-radius:999px;cursor:pointer;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s,color .2s;
+}
+.tab:hover{transform:translateY(-1px);color:var(--ink)}
+.tab.on{
+  background:linear-gradient(135deg,var(--coral),var(--orange));color:#fff;border-color:transparent;
+  box-shadow:0 8px 18px -8px rgba(255,95,109,.65);
+}
+.main{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;flex:1;min-height:0}
+.stage{
+  background:#140e0b;border-radius:20px;overflow:hidden;border:1px solid var(--line);
+  position:relative;min-height:240px;height:100%;
+}
+.notes{
+  background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:15px 17px;
+  display:flex;flex-direction:column;gap:10px;overflow:auto;height:100%;
+}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.pill{
+  font:600 11px/1 var(--mono);padding:4px 9px;border-radius:999px;
+  background:var(--surf2);color:var(--ink2);
+}
+.notes h2{margin:0;font-size:16px;font-weight:700}
+.notes p{margin:0;font-size:13px;color:var(--ink2)}
+.grid2{display:grid;gap:8px}
+.box{border-radius:14px;padding:10px 12px;font-size:12.5px;border:1px solid var(--line)}
+.box.ok{background:color-mix(in srgb,#14b8a6 10%,var(--surf))}
+.box.no{background:color-mix(in srgb,var(--coral) 10%,var(--surf))}
+.box b{display:block;font-size:11.5px;margin-bottom:3px;color:var(--ink)}
+@media(max-width:680px){
+  html,body{overflow:auto}
+  .main{grid-template-columns:1fr;flex:none}
+  .stage{height:320px}
+}
+</style>
+</head>
+<body data-back="bar">
+<div class="head">
+  <h1>H3 管线样片对照 · 流程跑通了，镜头语言还差在哪</h1>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-k="grand_opening" type="button">《开张》竖屏</button>
+    <button class="tab" data-k="wind_chime" type="button">《风铃》竖屏</button>
+    <button class="tab" data-k="blackout_birthday" type="button">《停电生日》24s</button>
+    <button class="tab" data-k="wuxia_brawl" type="button">《武侠对决》</button>
+    <button class="tab" data-k="shortdrama_ep1" type="button">短剧工厂第 1 集</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="stage" id="vpRoot">
+    <video id="vid" class="vp-media" playsinline preload="metadata"></video>
+  </div>
+  <div class="notes">
+    <div class="meta" id="meta"></div>
+    <h2 id="title">—</h2>
+    <p id="summary">—</p>
+    <div class="grid2">
+      <div class="box ok"><b>做对的部分</b><span id="good">—</span></div>
+      <div class="box no"><b>复盘发现的问题</b><span id="issue">—</span></div>
+    </div>
+  </div>
+</div>
+
+<script src="/yr2026/player.js"></script>
+<script src="/yr2026/embed-back.js"></script>
+<script>
+(function(){
+  function syncTheme(){
+    var t = null;
+    try { if(window.parent && window.parent !== window) t = window.parent.document.documentElement.getAttribute('data-theme'); } catch(e){}
+    if(!t) try { t = localStorage.getItem('theme'); } catch(e){}
+    if(!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if(document.documentElement.getAttribute('data-theme') !== t){
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  }
+  syncTheme();
+  try {
+    if(window.parent && window.parent !== window){
+      new MutationObserver(syncTheme).observe(window.parent.document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+    }
+  } catch(e){}
+  addEventListener('storage', syncTheme);
+
+  var REELS = {
+    grand_opening: {
+      src:'media/grand_opening.mp4', poster:'media/grand_opening.jpg',
+      tags:['2026-10-05','H3 导演台管线','9:16 竖屏','22.8s'],
+      title:'《开张 · Grand Opening》',
+      summary:'10 月初用本地 H3 导演台管线生成的竖屏短片实验，完整走通“剧本 → 分镜 → 关键帧 → 图生视频 → 混音”。',
+      good:'画风色调和角色外貌一致性明显稳住了，提示词已写明景别和运镜，成片完整可播。',
+      issue:'切点依旧受制于单镜头默认时长，镜头间的运动衔接偏平，更像一组精美的动态插画而不是调度好的“一场戏”。'
+    },
+    wind_chime: {
+      src:'media/wind_chime.mp4', poster:'media/wind_chime.jpg',
+      tags:['2026-10-05','H3 导演台管线','9:16 竖屏','18.8s'],
+      title:'《风铃 · Wind Chime》',
+      summary:'同一套 H3 管线同日产出的第二支氛围短片，测试光线、微风动态与安静叙事节奏。',
+      good:'安静氛围与细小景物动效对 H3 很友好，较少出现多人交互或复杂构图穿帮。',
+      issue:'一旦脱离氛围空镜、进入双人对话与冲突，为了防止模型多加人而锁死机位，戏剧张力就立刻掉下去。'
+    },
+    blackout_birthday: {
+      src:'media/blackout_birthday.mp4', poster:'media/blackout_birthday.jpg',
+      tags:['2026-10-25','五人角色故事','16:9 横屏','前 24s 节选'],
+      title:'《停电生日 · Blackout Birthday》',
+      summary:'尝试五位角色的 60 秒连续故事短片（此处节选前 24 秒），检验多角色一致性、烛光夜景与连续叙事。',
+      good:'夜景暖光、角色造型和场景氛围都能接上，证明自动化资产管线已经跑通。',
+      issue:'提示词里大量篇幅用来写“防错约束”，留给单镜表演与剪辑节奏的设计不足——这也是 11 月复盘“管住了模型，没教会它拍戏”的直接原因。'
+    },
+    wuxia_brawl: {
+      src:'media/wuxia_brawl.mp4', poster:'media/wuxia_brawl.jpg',
+      tags:['2026-11-17','Director Desk','16:9 横屏','动作打戏实测'],
+      title:'《武侠对决》多镜拼剪实验',
+      summary:'对应时间线 11-17：用多段提示词与过肩/俯瞰关键帧拼出的武侠打斗样片，测试 H3 对高速肢体动作与兵器轨迹的承载极限。',
+      good:'通过关键帧锚定机位与动作起势后，人物服装与场景统一性明显提升，镜头切换有了动作片雏形。',
+      issue:'高速打斗帧间仍存在物理漂移与武器形变，再次印证单靠纯文字约束难以替模型做空间调度。'
+    },
+    shortdrama_ep1: {
+      src:'media/shortdrama_ep1.mp4', poster:'media/shortdrama_ep1.jpg',
+      tags:['2026-11-25','ShortDrama Agent','全自动流水线','第 1 集'],
+      title:'短剧工厂流水线 · 第 1 集导出样片',
+      summary:'全自动短剧流水线直接跑出的完整成片（剧本、分镜、图生视频、字幕与混音全部由 agent 流水线串联）。',
+      good:'端到端流水线校验通过率高，能稳定交付完整可解码的成片。',
+      issue:'合规检查全部绿灯，但切点节奏与表演张力依然偏平——正好对应复盘第五条“验收只查合规，不查好不好看”。'
+    }
+  };
+
+  var vid = document.getElementById('vid');
+  var player = window.initDuetPlayer({ root: '#vpRoot', video: vid, label: '《开张 · Grand Opening》' });
+
+  function load(k){
+    var r = REELS[k];
+    vid.pause();
+    vid.poster = r.poster;
+    vid.src = r.src;
+    vid.load();
+    player.setLabel(r.title);
+    player.sync();
+    document.getElementById('meta').innerHTML = r.tags.map(function(t){ return '<span class="pill">'+t+'</span>'; }).join('');
+    document.getElementById('title').textContent = r.title;
+    document.getElementById('summary').textContent = r.summary;
+    document.getElementById('good').textContent = r.good;
+    document.getElementById('issue').textContent = r.issue;
+  }
+
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var b = e.target.closest('.tab');
+    if(!b) return;
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('on', x === b); });
+    load(b.dataset.k);
+  });
+  load('grand_opening');
+})();
+</script>
+</body>
+</html>
