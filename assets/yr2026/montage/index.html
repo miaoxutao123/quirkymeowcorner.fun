@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>2026 年度混剪 · 放映厅</title>
+<link rel="stylesheet" href="/yr2026/player.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#16100c;color:#fff1e6;font:400 14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;overflow:hidden}
+#root{width:100%;height:100%}
+.fallback-card{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;z-index:10;
+  background:radial-gradient(60% 60% at 30% 30%,rgba(255,95,109,.25),transparent 70%),#1c1410;
+}
+.fallback-card[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="root">
+  <video id="vid" class="vp-media" playsinline preload="metadata" poster="/yr2026/jiangnan/compare-bridge.jpg"></video>
+  <div class="fallback-card" id="poster" hidden>正在准备 2026 年度混剪视频…</div>
+</div>
+<script src="/yr2026/player.js"></script>
+<script src="/yr2026/embed-back.js"></script>
+<script>
+(function () {
+  var vid = document.getElementById('vid');
+  var player = window.initDuetPlayer({
+    root: '#root',
+    video: vid,
+    label: '2026 年度回顾混剪 · 60fps · Gather the Warm Light'
+  });
+  fetch('status.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (d && d.ready && d.video) {
+        vid.src = d.video;
+        player.sync();
+      } else {
+        document.getElementById('poster').hidden = false;
+      }
+    })
+    .catch(function () {
+      vid.src = 'montage-2026.mp4';
+      player.sync();
+    });
+})();
+</script>
+</body>
+</html>
