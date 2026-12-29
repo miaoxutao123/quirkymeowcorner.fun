@@ -1,9 +1,12 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "quirkymeowcorner",
+  "main": "./worker.js",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/yr2026/*.mp4", "/yr2026/*.mp3"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   }
